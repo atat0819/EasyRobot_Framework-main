@@ -1,0 +1,93 @@
+# System Default Configuration
+# 默认参数配置
+# 参数来源：EasyRobot/Modules/*.hpp, EasyRobot/Algorithms/*.hpp
+
+defaults:
+  # 超时时间配置（单位：毫秒）
+  timeouts:
+    remote_ms: 200          # 遥控器超时时间
+    yaw_offset_ms: 100      # 云台偏移超时时间
+    command_ms: 100         # 命令超时时间
+    motor_offline_ms: 100   # 电机离线超时时间
+    log_interval: 500       # 日志打印间隔
+    
+  # 底盘默认参数
+  chassis:
+    max_vx: 6.0             # 最大前进速度 (m/s)
+    max_vy: 6.0             # 最大横移速度 (m/s)
+    max_vw: 10.0            # 最大旋转速度 (rad/s)
+    wheel_count: 4          # 轮子数量
+    solver_type: "mecanum"  # 运动学解算器类型
+    
+  # 云台默认参数
+  gimbal:
+    max_yaw_speed: 20.0           # 最大 yaw 轴速度
+    max_pitch_speed: 20.0         # 最大 pitch 轴速度
+    yaw_sensitivity: 2            # yaw 轴灵敏度
+    pitch_sensitivity: 2          # pitch 轴灵敏度
+    pitch_min_angle: 290.0        # pitch 最小角度
+    pitch_max_angle: 345.0        # pitch 最大角度
+    pitch_default_angle: 300.0    # pitch 默认角度
+    pitch_limit_enabled: true     # pitch 限位使能
+    use_imu_yaw: true             # 使用 IMU yaw 角
+    
+  # PID 默认参数
+  pid:
+    # 底盘速度环 PID
+    chassis:
+      kp: 1.0
+      ki: 0.0
+      kd: 0.0
+      output_max: 30.0
+      output_min: -30.0
+      integral_max: 0.0
+      
+    # 云台 yaw 轴位置环 PID
+    gimbal_yaw:
+      kp: 0.5
+      ki: 0.0
+      kd: 0.0
+      output_max: 5000.0
+      output_min: -5000.0
+      integral_max: 500.0
+      
+    # 云台 pitch 轴位置环 PID
+    gimbal_pitch:
+      kp: 2.0
+      ki: 0.0
+      kd: 0.1
+      output_max: 2000.0
+      output_min: -2000.0
+      integral_max: 400.0
+      
+    # 跟随行为 PID（用于底盘跟随云台）
+    follow_behavior:
+      kp: 3.0
+      ki: 0.0
+      kd: 0.0
+      output_max: 10.0
+      output_min: -10.0
+      integral_max: 5.0
+      follow_threshold: 0.1
+      
+  # 运动学默认参数
+  kinematics:
+    # 麦轮运动学参数
+    mecanum:
+      wheel_radius: 0.08      # 轮子半径 (m)
+      wheelbase_x: 0.20       # 轮距 X (m)
+      wheelbase_y: 0.22       # 轮距 Y (m)
+      gear_ratio: 1.0         # 减速比
+      
+    # 全向轮运动学参数
+    omni:
+      wheel_radius: 0.08
+      wheelbase_x: 0.20
+      wheelbase_y: 0.22
+      gear_ratio: 1.0
+      
+    # 差速运动学参数
+    differential:
+      wheel_radius: 0.08
+      wheelbase: 0.40         # 轮距 (m)
+      gear_ratio: 1.0

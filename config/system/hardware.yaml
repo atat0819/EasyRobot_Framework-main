@@ -1,0 +1,58 @@
+# System Hardware Configuration
+# 硬件抽象配置
+
+hardware:
+  # CAN 总线配置
+  can_buses:
+    - name: CAN_1
+      handle: hcan1
+      max_devices: 16
+      rx_queue_size: 32
+      
+    - name: CAN_2
+      handle: hcan2
+      max_devices: 16
+      rx_queue_size: 32
+      
+  # UART 配置
+  uarts:
+    - name: UART_1
+      handle: huart1
+      rx_buf_size: 128
+      tx_buf_size: 128
+      
+    - name: UART_6
+      handle: huart6
+      rx_buf_size: 256
+      tx_buf_size: 256
+      
+    - name: UART_8
+      handle: huart8
+      rx_buf_size: 256
+      tx_buf_size: 256
+      
+  # 板卡配置
+  boards:
+    A_BOARD:
+      name: "Board_A_F427"
+      mcu: "STM32F427"
+      cpu_freq: 168000000
+      can_count: 2
+      uart_count: 8
+      
+    C_BOARD:
+      name: "Board_C_F407"
+      mcu: "STM32F407"
+      cpu_freq: 168000000
+      can_count: 2
+      uart_count: 6
+      
+  # Topic Bridge 配置
+  bridge:
+    max_can_exporters: 8
+    max_can_importers: 8
+    max_uart_exporters: 4
+    max_uart_importers: 4
+    magic_byte: 0xA5
+    header_payload: 5
+    frame_payload: 7

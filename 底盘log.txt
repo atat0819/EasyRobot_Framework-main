@@ -1,0 +1,58 @@
+
+[00000000][INF] [MotorTest] PID auto-configured: Kp=1.50 Ki=0.10 Kd=0.00 out=[-10000,10000] int_max=1000
+[00000000][INF] [MotorTest] Max speed: 300.0 RPM, deadzone: 0.050
+[00000001][INF] [MotorTest] PID enabled: 1, has_cmd_topic: 1, has_remote: 1
+[00000001][INF] [Bridge] [motor_ctrl] Init OK -> RUNNING
+=== Init Complete ===
+
+[00000500][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 0 | S2: 0 | KB: 0x0000 | Age: 19ms
+[00000500][WRN] [PID] [IMU] No IMU topic configured
+[00001000][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 0 | S2: 0 | KB: 0x0000 | Age: 19ms
+[00001000][WRN] [PID] [IMU] No IMU topic configured
+[00001081][ERR] [Remote] Remote disconnected! Publishing s1=0, s2=0 for emergency stop
+[00001500][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 0 | S2: 0 | KB: 0x0000 | Age: 19ms
+[00001500][WRN] [PID] [IMU] No IMU topic configured
+[00002000][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 0 | S2: 0 | KB: 0x0000 | Age: 19ms
+[00002000][WRN] [PID] [IMU] No IMU topic configured
+[00002081][ERR] [Remote] Remote disconnected! Publishing s1=0, s2=0 for emergency stop
+[00002500][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 0 | S2: 0 | KB: 0x0000 | Age: 19ms
+[00002500][WRN] [PID] [IMU] No IMU topic configured
+[00003000][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 0 | S2: 0 | KB: 0x0000 | Age: 19ms
+[00003000][WRN] [PID] [IMU] No IMU topic configured
+[00003081][ERR] [Remote] Remote disconnected! Publishing s1=0, s2=0 for emergency stop
+[00003500][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 0 | S2: 0 | KB: 0x0000 | Age: 19ms
+[00003500][WRN] [PID] [IMU] No IMU topic configured
+[00004000][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 0 | S2: 0 | KB: 0x0000 | Age: 19ms
+[00004000][WRN] [PID] [IMU] No IMU topic configured
+[00004081][ERR] [Remote] Remote disconnected! Publishing s1=0, s2=0 for emergency stop
+[00004500][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.04 | RY: 0.27 | S1: 2 | S2: 2 | KB: 0x0000 | Age: 9ms
+[00004500][WRN] [PID] [IMU] No IMU topic configured
+[00005000][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 2 | S2: 2 | KB: 0x0000 | Age: 5ms
+[00005000][WRN] [PID] [IMU] No IMU topic configured
+[00005500][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 1.00 | S1: 2 | S2: 2 | KB: 0x0000 | Age: 1ms
+[00005500][WRN] [PID] [IMU] No IMU topic configured
+[00006000][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.61 | S1: 2 | S2: 2 | KB: 0x0000 | Age: 11ms
+[00006000][WRN] [PID] [IMU] No IMU topic configured
+[00006500][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 2 | S2: 2 | KB: 0x0000 | Age: 7ms
+[00006500][WRN] [PID] [IMU] No IMU topic configured
+[00007000][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 2 | S2: 2 | KB: 0x0000 | Age: 3ms
+[00007000][WRN] [PID] [IMU] No IMU topic configured
+[00007500][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 2 | S2: 2 | KB: 0x0000 | Age: 13ms
+[00007500][WRN] [PID] [IMU] No IMU topic configured
+[00008000][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 0 | S2: 0 | KB: 0x0000 | Age: 19ms
+[00008000][WRN] [PID] [IMU] No IMU topic configured
+[00008500][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 0 | S2: 0 | KB: 0x0000 | Age: 19ms
+[00008500][WRN] [PID] [IMU] No IMU topic configured
+[00008541][ERR] [Remote] Remote disconnected! Publishing s1=0, s2=0 for emergency stop
+[00009000][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 0 | S2: 0 | KB: 0x0000 | Age: 19ms
+[00009000][WRN] [PID] [IMU] No IMU topic configured
+[00009500][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 0 | S2: 0 | KB: 0x0000 | Age: 19ms
+[00009500][WRN] [PID] [IMU] No IMU topic configured
+[00009541][ERR] [Remote] Remote disconnected! Publishing s1=0, s2=0 for emergency stop
+[00010000][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 0 | S2: 0 | KB: 0x0000 | Age: 19ms
+[00010000][WRN] [PID] [IMU] No IMU topic configured
+[00010500][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 0 | S2: 0 | KB: 0x0000 | Age: 19ms
+[00010500][WRN] [PID] [IMU] No IMU topic configured
+[00010541][ERR] [Remote] Remote disconnected! Publishing s1=0, s2=0 for emergency stop
+[00011000][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 0 | S2: 0 | KB: 0x0000 | Age: 19ms
+[00011000][WRN] [PID] [IMU] No IMU topic configured

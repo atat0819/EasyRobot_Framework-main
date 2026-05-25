@@ -1,0 +1,120 @@
+# Build directories
+build/
+Build/
+out/
+bin/
+lib/
+
+# Generated files
+EasyRobot/Generated/
+**/Generated/
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cmake
+!CMakeLists.txt
+!*.cmake.in
+
+# Ninja
+.ninja_deps
+.ninja_log
+build.ninja
+rules.ninja
+
+# Compile commands
+compile_commands.json
+
+# Object files
+*.o
+*.obj
+*.ko
+*.elf
+*.ilk
+*.map
+*.exp
+
+# Linker output
+*.ilk
+*.map
+*.exp
+*.lib
+*.dll
+*.so
+*.so.*
+*.dylib
+
+# Executables
+*.exe
+*.out
+*.app
+*.i*86
+*.x86_64
+*.hex
+*.bin
+
+# Debug files
+*.dSYM/
+*.su
+*.idb
+*.pdb
+
+# IDE and Editor
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# VSCode
+# Keep project-level VSCode settings
+# .vscode/ directory is kept for project configuration
+
+# Clangd
+.cache/
+.clangd/
+compile_commands.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+
+doc/
+Hero_gimbal/
+Hero_chassis/
+build_decoupled/
+build/
+Build/
+Hero_chassisnew/
+Hero_gimbal_lastest/
+Hero_chassis_latest/
+docshid/
+dochid/

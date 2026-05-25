@@ -1,0 +1,63 @@
+# 单电机测试配置 - A板 + 遥控器 + 1个3508电机
+# 遥控器右摇杆上下(ch3)控制目标转速，PID闭环调速
+
+extends:
+  - "system/motors.yaml"
+  - "system/sensors.yaml"
+  - "system/defaults.yaml"
+  - "system/hardware.yaml"
+
+robot:
+  name: "SingleMotorTest"
+  version: "1.0.0"
+  description: "单3508电机测试 - 遥控器右摇杆控制转速"
+  board: "A_BOARD"
+
+hardware:
+  can_buses:
+    - name: CAN_1
+      handle: hcan1
+  uarts:
+    - name: UART_1
+      handle: huart1
+
+components:
+  # 1个M3508电机 (CAN ID 0x201)
+  - name: motor_test
+    type: DJI_M3508
+    bus: CAN_1
+    id: 0x201
+    topic_fb: "motor/test/fb"
+    topic_cmd: "motor/test/cmd"
+    frequency: 1000
+
+  # DT7遥控器
+  - name: remote
+    type: DT7_Remote
+    frequency: 50
+    topic_fb: "remote/dt7/fb"
+
+algorithms:
+  - name: motor_ctrl
+    type: MotorTest
+    frequency: 1000
+    params:
+      max_speed_rpm: 300.0
+      deadzone: 0.05
+      speed_scale: 0.0634     # 17/268, M3508 转子RPM → 输出轴RPM
+      pid:
+        kp: 1.0               # 比例增益
+        ki: 0.01              # 积分增益（小值避免过冲）
+        kd: 0.0               # 微分增益（0=先不用，稳定后可加 0.01~0.05）
+        output_max: 10000.0
+        output_min: -10000.0
+        integral_max: 500.0
+      zero_threshold_rpm: 5.0  # 零速死区，防止静止时微震荡
+    subscriptions:
+      - alias: REMOTE
+        topic: "remote/dt7/fb"
+      - alias: MOTOR_FB
+        topic: "motor/test/fb"
+    publications:
+      - alias: MOTOR_CMD
+        topic: "motor/test/cmd"

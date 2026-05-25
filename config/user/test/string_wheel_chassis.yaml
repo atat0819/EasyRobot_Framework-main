@@ -1,0 +1,227 @@
+# Test Configuration: 舵轮底盘
+# 测试场景：4个大疆用于轮子 + 4个领控用于舵向
+
+extends:
+  - "system/motors.yaml"
+  - "system/sensors.yaml"
+  - "system/defaults.yaml"
+  - "system/hardware.yaml"
+
+robot:
+  name: "StringWheelChassis"
+  version: "1.0.0"
+  description: "舵轮底盘测试 - 4个大疆轮子 + 4个领控舵向"
+  board: "A_BOARD"
+
+hardware:
+  can_buses:
+    - name: CAN_1
+      handle: hcan1
+    - name: CAN_2
+      handle: hcan2
+  uarts:
+    - name: UART_6
+      handle: huart6
+
+components:
+  # 轮子电机 - 大疆 M3508 (CAN_1)
+  - name: wheel_motor_fl
+    type: DJI_M3508
+    bus: CAN_1
+    id: 0x201
+    topic_fb: "motor/wheel/fl/fb"
+    topic_cmd: "motor/wheel/fl/cmd"
+    frequency: 1000
+
+  - name: wheel_motor_fr
+    type: DJI_M3508
+    bus: CAN_1
+    id: 0x202
+    topic_fb: "motor/wheel/fr/fb"
+    topic_cmd: "motor/wheel/fr/cmd"
+    frequency: 1000
+
+  - name: wheel_motor_bl
+    type: DJI_M3508
+    bus: CAN_1
+    id: 0x203
+    topic_fb: "motor/wheel/bl/fb"
+    topic_cmd: "motor/wheel/bl/cmd"
+    frequency: 1000
+
+  - name: wheel_motor_br
+    type: DJI_M3508
+    bus: CAN_1
+    id: 0x204
+    topic_fb: "motor/wheel/br/fb"
+    topic_cmd: "motor/wheel/br/cmd"
+    frequency: 1000
+
+  # 舵向电机 - 领控 LK4010 (CAN_2)
+  - name: steer_motor_fl
+    type: LK4010
+    bus: CAN_2
+    motor_id: 1
+    topic_fb: "motor/steer/fl/fb"
+    topic_cmd: "motor/steer/fl/cmd"
+    frequency: 1000
+
+  - name: steer_motor_fr
+    type: LK4010
+    bus: CAN_2
+    motor_id: 2
+    topic_fb: "motor/steer/fr/fb"
+    topic_cmd: "motor/steer/fr/cmd"
+    frequency: 1000
+
+  - name: steer_motor_bl
+    type: LK4010
+    bus: CAN_2
+    motor_id: 3
+    topic_fb: "motor/steer/bl/fb"
+    topic_cmd: "motor/steer/bl/cmd"
+    frequency: 1000
+
+  - name: steer_motor_br
+    type: LK4010
+    bus: CAN_2
+    motor_id: 4
+    topic_fb: "motor/steer/br/fb"
+    topic_cmd: "motor/steer/br/cmd"
+    frequency: 1000
+
+  # IMU
+  - name: hi14_imu
+    type: HI14_IMU
+    frequency: 1000
+    topic_fb: "imu/data"
+    uart_instance: UART8
+
+  # 遥控器
+  - name: remote
+    type: DT7_Remote
+    bus: UART
+    handle: huart1
+    topic_fb: "remote/dt7/fb"
+    frequency: 50
+
+algorithms:
+  - name: chassis
+    type: UniversalChassis
+    frequency: 1000
+    params:
+      wheel_count: 4
+      max_vx: 3.0
+      max_vy: 3.0
+      max_vw: 6.0
+      solver_type: "string_wheel"
+      has_steer_motors: true
+      solver_config:
+        wheel_radius: 0.05
+        wheelbase_radius: 0.2
+        wheel_scaling: 0.04
+        wheel_azimuth: [0.785, 2.356, 3.927, 5.498]
+        phase: [0.0, 0.0, 0.0, 0.0]
+        gear_ratio: 1.0
+      pid:
+        - kp: 1.5
+          ki: 0.1
+          kd: 0.0
+          output_max: 16000
+          output_min: -16000
+          integral_max: 1000
+        - kp: 1.5
+          ki: 0.1
+          kd: 0.0
+          output_max: 16000
+          output_min: -16000
+          integral_max: 1000
+        - kp: 1.5
+          ki: 0.1
+          kd: 0.0
+          output_max: 16000
+          output_min: -16000
+          integral_max: 1000
+        - kp: 1.5
+          ki: 0.1
+          kd: 0.0
+          output_max: 16000
+          output_min: -16000
+          integral_max: 1000
+      steer_pid:
+        - kp: 5.0
+          ki: 0.0
+          kd: 0.1
+          output_max: 5000
+          output_min: -5000
+          integral_max: 500
+        - kp: 5.0
+          ki: 0.0
+          kd: 0.1
+          output_max: 5000
+          output_min: -5000
+          integral_max: 500
+        - kp: 5.0
+          ki: 0.0
+          kd: 0.1
+          output_max: 5000
+          output_min: -5000
+          integral_max: 500
+        - kp: 5.0
+          ki: 0.0
+          kd: 0.1
+          output_max: 5000
+          output_min: -5000
+          integral_max: 500
+    subscriptions:
+      - alias: CHASSIS_CMD
+        topic: "commander/chassis_vel_cmd"
+      - alias: MOTOR_FL_FB
+        topic: "motor/wheel/fl/fb"
+      - alias: MOTOR_FR_FB
+        topic: "motor/wheel/fr/fb"
+      - alias: MOTOR_BL_FB
+        topic: "motor/wheel/bl/fb"
+      - alias: MOTOR_BR_FB
+        topic: "motor/wheel/br/fb"
+      - alias: STEER_FL_FB
+        topic: "motor/steer/fl/fb"
+      - alias: STEER_FR_FB
+        topic: "motor/steer/fr/fb"
+      - alias: STEER_BL_FB
+        topic: "motor/steer/bl/fb"
+      - alias: STEER_BR_FB
+        topic: "motor/steer/br/fb"
+    publications:
+      - alias: MOTOR_FL_CMD
+        topic: "motor/wheel/fl/cmd"
+      - alias: MOTOR_FR_CMD
+        topic: "motor/wheel/fr/cmd"
+      - alias: MOTOR_BL_CMD
+        topic: "motor/wheel/bl/cmd"
+      - alias: MOTOR_BR_CMD
+        topic: "motor/wheel/br/cmd"
+      - alias: STEER_FL_CMD
+        topic: "motor/steer/fl/cmd"
+      - alias: STEER_FR_CMD
+        topic: "motor/steer/fr/cmd"
+      - alias: STEER_BL_CMD
+        topic: "motor/steer/bl/cmd"
+      - alias: STEER_BR_CMD
+        topic: "motor/steer/br/cmd"
+
+  - name: commander
+    type: Commander
+    frequency: 500
+    params:
+      max_vx: 3.0
+      max_vy: 3.0
+      max_vw: 6.0
+    subscriptions:
+      - alias: REMOTE
+        topic: "remote/dt7/fb"
+      - alias: IMU
+        topic: "imu/data"
+    publications:
+      - alias: CHASSIS_CMD
+        topic: "commander/chassis_vel_cmd"

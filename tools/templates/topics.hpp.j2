@@ -1,0 +1,34 @@
+#pragma once
+
+#include "../Core/Types.hpp"
+
+namespace ER {
+
+enum class TopicId : uint32_t {
+    INVALID = 0,
+    
+    {% for topic in topics %}
+    {{ topic | replace('/', '_') | upper }} = {{ loop.index }},
+    {% endfor %}
+};
+
+{% for topic in topics %}
+#define ER_TOPIC_ID_{{ topic | replace('/', '_') | upper }} 1
+{% endfor %}
+
+constexpr const char* topic_names[] = {
+    "INVALID",
+    {% for topic in topics %}
+    "{{ topic }}",
+    {% endfor %}
+};
+
+inline const char* get_topic_name(TopicId id) {
+    uint32_t idx = static_cast<uint32_t>(id);
+    if (idx < sizeof(topic_names) / sizeof(topic_names[0])) {
+        return topic_names[idx];
+    }
+    return "UNKNOWN";
+}
+
+}

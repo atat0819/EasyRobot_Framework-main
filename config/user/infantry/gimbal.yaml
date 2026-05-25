@@ -1,0 +1,182 @@
+# Infantry Gimbal Configuration
+# 步兵云台配置
+
+extends:
+  - "system/motors.yaml"
+  - "system/sensors.yaml"
+  - "system/defaults.yaml"
+  - "system/hardware.yaml"
+
+robot:
+  name: "InfantryGimbal"
+  version: "1.0.0"
+  description: "步兵云台 - 三轴稳定平台"
+  board: "A_BOARD"
+
+hardware:
+  can_buses:
+    - name: CAN_1
+      handle: hcan1
+    - name: CAN_2
+      handle: hcan2
+  uarts:
+    - name: UART_6
+      handle: huart6
+
+components:
+  - name: yaw_motor
+    type: DM_Motor
+    bus: CAN_2
+    feedback_id: 0x06
+    send_id: 0x05
+    topic_fb: "motor/yaw/fb"
+    topic_cmd: "motor/yaw/cmd"
+    frequency: 1000
+
+  - name: pitch_motor1
+    type: DM_Motor
+    bus: CAN_2
+    feedback_id: 0x04
+    send_id: 0x03
+    topic_fb: "motor/pitch1/fb"
+    topic_cmd: "motor/pitch1/cmd"
+    frequency: 1000
+
+  - name: pitch_motor2
+    type: DM_Motor
+    bus: CAN_2
+    feedback_id: 0x02
+    send_id: 0x01
+    topic_fb: "motor/pitch2/fb"
+    topic_cmd: "motor/pitch2/cmd"
+    frequency: 1000
+
+  - name: hi12_imu
+    type: HI12_IMU
+    frequency: 1000
+    topic_fb: "imu/data"
+
+  - name: remote
+    type: DT7_Remote
+    bus: UART
+    handle: huart3
+    topic_fb: "remote/dt7/fb"
+    frequency: 50
+
+algorithms:
+  - name: gimbal
+    type: GimbalAxisContainer
+    frequency: 1000
+    params:
+      axis_count: 3
+      axes:
+        - name: "yaw"
+          mode: "POSITION"
+          pid:
+            kp: 30.0
+            ki: 1.0
+            kd: 0.0
+            output_max: 10000.0
+            output_min: -10000.0
+            integral_max: 3000.0
+          feedforward:
+            type: "none"
+        - name: "pitch1"
+          mode: "POSITION"
+          pid:
+            kp: 15.0
+            ki: 0.5
+            kd: 0.0
+            output_max: 10000.0
+            output_min: -10000.0
+            integral_max: 2000.0
+          feedforward:
+            type: "gravity"
+            k_gravity: 0.5
+            phi: 0.0
+        - name: "pitch2"
+          mode: "POSITION"
+          pid:
+            kp: 50.0
+            ki: 1.0
+            kd: 0.0
+            output_max: 10000.0
+            output_min: -10000.0
+            integral_max: 3000.0
+          feedforward:
+            type: "none"
+      max_yaw_speed: 50.0
+      max_pitch2_speed: 20.0
+      pitch1_fixed_angle: 70.0
+      yaw_sensitivity: 1
+      pitch_sensitivity: 1
+      pitch_min_angle: 290.0
+      pitch_max_angle: 345.0
+      pitch_default_angle: 300.0
+      pitch_limit_enabled: true
+      use_imu_yaw: true
+      yaw_base_angle: 0
+      imu_yaw_angle_pid:
+        kp: 15.0
+        ki: 0.0
+        kd: 0.5
+        output_max: 500.0
+        output_min: -500.0
+        integral_max: 0.0
+      imu_yaw_speed_pid:
+        kp: 2.0
+        ki: 0.0
+        kd: 0.0
+        output_max: 500.0
+        output_min: -500.0
+        integral_max: 0.0
+    subscriptions:
+      - alias: REMOTE
+        topic: "remote/dt7/fb"
+      - alias: IMU
+        topic: "imu/data"
+      - alias: YAW_FB
+        topic: "motor/yaw/fb"
+      - alias: PITCH1_FB
+        topic: "motor/pitch1/fb"
+      - alias: PITCH2_FB
+        topic: "motor/pitch2/fb"
+    publications:
+      - alias: YAW_CMD
+        topic: "motor/yaw/cmd"
+      - alias: PITCH1_CMD
+        topic: "motor/pitch1/cmd"
+      - alias: PITCH2_CMD
+        topic: "motor/pitch2/cmd"
+      - alias: YAW_OFFSET
+        topic: "gimbal/yaw_offset"
+
+bridges:
+  - type: CAN
+    bus: CAN_2
+    export:
+      - topic: "gimbal/yaw_offset"
+        id: 0x014
+        type: "GimbalYawOffset"
+      - topic: "imu/data"
+        id: 0x011
+        type: "IMUData"
+      - topic: "remote/dt7/fb"
+        id: 0x010
+        type: "RemoteData"
+
+telemetry:
+  bus: RTT
+  format: binary
+  streams:
+    - name: "Gimbal"
+      frequency: 500
+      topics:
+        - "motor/yaw/fb"
+        - "motor/pitch1/fb"
+        - "motor/pitch2/fb"
+    - name: "Gimbal_IMU"
+      frequency: 100
+      topics:
+        - "motor/yaw/fb"
+        - "imu/data"

@@ -1,0 +1,74 @@
+#pragma once
+
+#include <cstdint>
+#include <cstring>
+
+#include "Core/CANBus.hpp"
+#include "Core/UARTDMA.hpp"
+
+extern "C" {
+#include "can.h"
+#include "usart.h"
+}
+
+namespace ER {
+
+class HardwarePool {
+public:
+    static HardwarePool& instance() {
+        static HardwarePool pool;
+        return pool;
+    }
+    
+    static void init_all() {
+        {% for name, handle in can_handles.items() %}
+        static CAN_Bus can_bus_{{ name | lower }}(&{{ handle }}, "{{ name }}");
+        {% endfor %}
+        
+        {% for name, handle in uart_handles.items() %}
+        static UART_DMA_Node uart_node_{{ name | lower }}(&{{ handle }}, "{{ name }}");
+        {% endfor %}
+    }
+    
+    static CAN_Bus* get_can_bus(const char* name) {
+        {% for name, handle in can_handles.items() %}
+        if (strcmp(name, "{{ name }}") == 0) {
+            return CAN_Bus::get_instance(&{{ handle }});
+        }
+        {% endfor %}
+        return nullptr;
+    }
+    
+    static CAN_HandleTypeDef* get_can(const char* name) {
+        {% for name, handle in can_handles.items() %}
+        if (strcmp(name, "{{ name }}") == 0) {
+            return &{{ handle }};
+        }
+        {% endfor %}
+        return nullptr;
+    }
+    
+    static UART_DMA_Node* get_uart(const char* name) {
+        {% for name, handle in uart_handles.items() %}
+        if (strcmp(name, "{{ name }}") == 0) {
+            return UART_DMA_Node::get_instance(&{{ handle }});
+        }
+        {% endfor %}
+        return nullptr;
+    }
+    
+    static void flush_all_can() {
+        {% for name, handle in can_handles.items() %}
+        if (auto* can = CAN_Bus::get_instance(&{{ handle }})) {
+            can->flush_aggregate(0x200);
+            can->flush_aggregate(0x1FF);
+            can->flush_aggregate(0x2FF);
+        }
+        {% endfor %}
+    }
+
+private:
+    HardwarePool() = default;
+};
+
+}

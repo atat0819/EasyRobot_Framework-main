@@ -1,0 +1,70 @@
+{
+    "cmake.cmakePath": "D:/STM32_Tools/cmake/bin/cmake.exe",
+    "cmake.generator": "Ninja",
+    
+    "cmake.environment": {
+        "PATH":  "D:/STM32_Tools/gcc/bin;C:\\Program Files (x86)\\STMicroelectronics\\stlink_server;D:\\stm32cubeclt\\STM32CubeCLT_1.18.0;D:\\stm32cubeclt\\STM32CubeCLT_1.18.0\\CMake\\bin;D:\\stm32cubeclt\\STM32CubeCLT_1.18.0\\Ninja\\bin;D:\\stm32cubeclt\\STM32CubeCLT_1.18.0\\GNU-tools-for-STM32\\bin;D:\\stm32cubeclt\\STM32CubeCLT_1.18.0\\STLink-gdb-server\\bin;D:\\stm32cubeclt\\STM32CubeCLT_1.18.0\\STM32CubeProgrammer\\bin;C:\\windows\\system32;C:\\windows;C:\\windows\\System32\\Wbem;C:\\windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\windows\\System32\\OpenSSH\\;C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common;C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR;C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Program Files\\HP\\OMEN-Broadcast\\Common;D:\\Windows Kits\\10\\Windows Performance Toolkit\\;D:\\vivo办公套件_连接手机\\pcsuite\\;D:\\node;js\\;C:\\Program Files\\dotnet\\;D:\\Git\\cmd;D:\\Cmake\\bin;D:\\CodeTools\\msys64\\usr\\bin;D:\\CodeTools\\msys64\\mingw64\\bin;D:\\CodeTools\\msys64\\ucrt64\\bin;D:\\CodeTools\\Compiler\\arm-none-eabi-gcc\\bin;C:\\Program Files\\nodejs\\;C:\\Users\\hp\\AppData\\Roaming\\npm;D:\\python环境;D:\\python环境\\Scripts\\;D:\\python环境\\;D:\\python\\Scripts\\;D:\\python\\;C:\\Users\\hp\\AppData\\Local\\Microsoft\\WindowsApps;D:\\pycharm\\PyCharm 2023.3.5\\bin;;D:\\Microsoft VS Code\\bin;D:\\minGW\\mingw64\\bin;D:\\minGW\\mingw64\\bin;D:\\Kiro\\bin;C:\\Users\\hp\\AppData\\Local\\GitHubDesktop\\bin;D:\\cursor\\cursor\\resources\\app\\bin;D:\\clion\\CLion 2026.1.2\\bin;C:\\Users\\hp\\miniconda3;C:\\Users\\hp\\miniconda3\\Scripts;C:\\Users\\hp\\AppData\\Roaming\\npm"
+    },
+    
+    "cmake.configureSettings": {
+        "CMAKE_C_COMPILER": "D:/STM32_Tools/gcc/bin/arm-none-eabi-gcc.exe",
+        "CMAKE_CXX_COMPILER": "D:/STM32_Tools/gcc/bin/arm-none-eabi-g++.exe",
+        "CMAKE_MAKE_PROGRAM": "D:/STM32_Tools/ninja/ninja.exe",
+        "TARGET_BOARD": "C_BOARD",
+        "ROBOT_CONFIG_FILE": "robot_gimbal.yaml",
+        "CMAKE_SYSTEM_NAME": "Generic",
+        "CMAKE_TRY_COMPILE_TARGET_TYPE": "STATIC_LIBRARY"
+    },
+    
+    "cmake.useCMakePresets": "never",
+    
+    "cortex-debug.gdbPath": "D:/STM32_Tools/gcc/bin/arm-none-eabi-gdb.exe",
+    "cortex-debug.armToolchainPath": "D:/STM32_Tools/gcc/bin",
+    "cortex-debug.openocdPath": "D:/STM32_Tools/openocd/bin/openocd.exe",
+    
+    "C_Cpp.intelliSenseEngine": "disabled",
+    "C_Cpp.errorSquiggles": "disabled",
+    // "clangd.path": "/Users/zhouzhanen/clangd_22.1.0/bin/clangd",
+    "clangd.arguments": [
+        "--query-driver=D:/STM32_Tools/gcc/bin/arm-none-eabi-g*.exe",
+        "--query-driver=D:/STM32_Tools/gcc/bin/arm-none-eabi-gcc*.exe",
+        "--header-insertion=never",
+        "--background-index",
+        "--clang-tidy",
+        "--completion-style=detailed",
+        "--header-insertion-decorators=0",
+        "--pch-storage=memory",
+        "--log=info",
+        "--pretty"
+    ],
+    
+    "files.associations": {
+        "*.hpp": "cpp",
+        "*.cpp": "cpp",
+        "*.h": "c",
+        "*.c": "c",
+        "*.j2": "jinja",
+        "*.yaml": "yaml",
+        "*.ld": "linker-script"
+    },
+    
+    "editor.formatOnSave": false,
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+    
+    "files.exclude": {
+        "**/.git": true,
+        "**/.svn": true,
+        "**/.hg": true,
+        "**/CVS": true,
+        "**/.DS_Store": true,
+        "**/build": false
+    },
+    
+    "search.exclude": {
+        "**/build": true,
+        "**/node_modules": true,
+        "**/bower_components": true,
+        "**/*.code-search": true
+    }
+}

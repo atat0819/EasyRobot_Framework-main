@@ -1,0 +1,146 @@
+robot:
+  name: "InfantryChassis"
+  version: "2.0.0"
+  board: "A_BOARD"
+
+hardware:
+  can_buses:
+    - name: CAN_1
+      handle: hcan1
+    - name: CAN_2
+      handle: hcan2
+
+components:
+  - name: motor_fl
+    type: DJI_M3508
+    bus: CAN_1
+    id: 0x201
+    topic_fb: "motor/fl/fb"
+    topic_cmd: "motor/fl/cmd"
+    frequency: 1000
+
+  - name: motor_fr
+    type: DJI_M3508
+    bus: CAN_1
+    id: 0x202
+    topic_fb: "motor/fr/fb"
+    topic_cmd: "motor/fr/cmd"
+    frequency: 1000
+
+  - name: motor_bl
+    type: DJI_M3508
+    bus: CAN_1
+    id: 0x203
+    topic_fb: "motor/bl/fb"
+    topic_cmd: "motor/bl/cmd"
+    frequency: 1000
+
+  - name: motor_br
+    type: DJI_M3508
+    bus: CAN_1
+    id: 0x204
+    topic_fb: "motor/br/fb"
+    topic_cmd: "motor/br/cmd"
+    frequency: 1000
+
+algorithms:
+  - name: commander
+    type: Commander
+    frequency: 500
+    params:
+      max_vx: 6.0
+      max_vy: 6.0
+      max_vw: 10.0
+      follow_config:
+        kp: 5.0
+        ki: 0.0
+        kd: 0.3
+        output_max: 10.0
+        output_min: -10.0
+        integral_max: 5.0
+        follow_threshold: 0.05
+      spin_config:
+        spin_speed: 6.0
+        max_vx: 6.0
+        max_vy: 6.0
+        max_vw: 10.0
+    subscriptions:
+      - alias: REMOTE
+        topic: "remote/dt7/fb"
+      - alias: IMU
+        topic: "imu/yaw_angle"
+    publications:
+      - alias: CHASSIS_CMD
+        topic: "commander/chassis_vel_cmd"
+
+  - name: chassis
+    type: UniversalChassis
+    frequency: 1000
+    params:
+      wheel_count: 4
+      max_vx: 6.0
+      max_vy: 6.0
+      max_vw: 10.0
+      solver_type: "omni"
+      solver_config:
+        radius: 0.076
+        scaling: 0.04
+        wheel_azimuth: [0.785, 2.356, 3.927, 5.498]
+        wheel_direction: [0.785, 2.356, 3.927, 5.498]
+      pid:
+        kp: 0.5
+        ki: 0.0
+        kd: 0.0
+        output_max: 1000.0
+        output_min: -1000.0
+        integral_max: 200.0
+    subscriptions:
+      - alias: MOTOR_FL_FB
+        topic: "motor/fl/fb"
+      - alias: MOTOR_FR_FB
+        topic: "motor/fr/fb"
+      - alias: MOTOR_BL_FB
+        topic: "motor/bl/fb"
+      - alias: MOTOR_BR_FB
+        topic: "motor/br/fb"
+      - alias: CHASSIS_CMD
+        topic: "commander/chassis_vel_cmd"
+    publications:
+      - alias: MOTOR_FL_CMD
+        topic: "motor/fl/cmd"
+      - alias: MOTOR_FR_CMD
+        topic: "motor/fr/cmd"
+      - alias: MOTOR_BL_CMD
+        topic: "motor/bl/cmd"
+      - alias: MOTOR_BR_CMD
+        topic: "motor/br/cmd"
+
+bridges:
+  - type: CAN
+    bus: CAN_2
+    import:
+      - topic: "remote/dt7/fb"
+        id: 0x010
+        type: "RemoteData"
+      - topic: "imu/yaw_angle"
+        id: 0x011
+        type: "IMUData"
+
+# telemetry:
+#   bus: RTT
+#   format: binary
+
+#   streams:
+#     - name: "Chassis"
+#       frequency: 500
+#       topics:
+#         - "motor/fl/fb"
+#         - "motor/fr/fb"
+#         - "motor/bl/fb"
+#         - "motor/br/fb"
+
+#     - name: "System"
+#       frequency: 50
+#       topics:
+#         - "remote/dt7/fb"
+#         - "imu/yaw_angle"

@@ -1,0 +1,156 @@
+#pragma once
+
+#include <tuple>
+#include <cstdint>
+
+#include "../Core/FastTopic.hpp"
+#include "../Core/Types.hpp"
+#include "../Core/ModuleLifecycle.hpp"
+#include "hardware_pool.hpp"
+#include "topics.hpp"
+
+{% set dm_motor_types = ['DM_Motor', 'DMJ4310', 'DMS2325', 'DMJ4340'] %}
+{% set ns = namespace(has_dm_motor=false) %}
+{% for comp in components %}
+{% if comp.type in dm_motor_types %}
+{% set ns.has_dm_motor = true %}
+{% endif %}
+{% endfor %}
+{% if ns.has_dm_motor %}
+#define ROBOT_HAS_DM_MOTOR 1
+{% endif %}
+
+{% for header in comp_headers %}
+#include "{{ header }}"
+{% endfor %}
+
+{% for header in algo_headers %}
+#include "{{ header }}"
+{% endfor %}
+
+#include "robot_config.hpp"
+#include "bridge.hpp"
+
+namespace ER {
+namespace Generated {
+
+constexpr const char* ROBOT_NAME = "{{ robot_name }}";
+constexpr const char* ROBOT_VERSION = "{{ version }}";
+
+enum class ModuleIndex : size_t {
+{% for comp in components %}
+    {{ comp.name | upper }} = {{ loop.index0 }},
+{% endfor %}
+{% for algo in algorithms %}
+    {{ algo.name | upper }} = {{ components | length + loop.index0 }},
+{% endfor %}
+};
+
+{% for comp in components %}
+struct {{ comp.name | upper }}_Config {
+{% if comp.get('id') is not none %}
+    static constexpr uint32_t CAN_ID = {{ comp.id | hex }};
+{% endif %}
+{% if comp.get('topic_fb') is not none %}
+    static constexpr TopicId TOPIC_FB = TopicId::{{ comp.topic_fb | replace('/', '_') | upper }};
+{% endif %}
+{% if comp.get('topic_cmd') is not none %}
+    static constexpr TopicId TOPIC_CMD = TopicId::{{ comp.topic_cmd | replace('/', '_') | upper }};
+{% endif %}
+    static constexpr uint32_t FREQUENCY = {{ comp.frequency }};
+};
+{% endfor %}
+
+{% for algo in algorithms %}
+struct {{ algo.name | upper }}_Config {
+    static constexpr uint32_t FREQUENCY = {{ algo.frequency }};
+{% for sub in algo.get('subscriptions', []) %}
+    static constexpr TopicId {{ sub.alias | upper }} = TopicId::{{ sub.topic | replace('/', '_') | upper }};
+{% endfor %}
+{% for pub in algo.get('publications', []) %}
+    static constexpr TopicId {{ pub.alias | upper }} = TopicId::{{ pub.topic | replace('/', '_') | upper }};
+{% endfor %}
+};
+{% endfor %}
+
+using AllModules = std::tuple<
+    {% for mod in all_modules %}
+    {{ mod.type }}{% if not loop.last %},{% endif %}
+
+    {% endfor %}
+>;
+
+extern AllModules modules;
+
+template<ModuleIndex Idx>
+auto& get_module() {
+    return std::get<static_cast<size_t>(Idx)>(modules);
+}
+
+{% for comp in components %}
+inline auto& {{ comp.name }}() {
+    return get_module<ModuleIndex::{{ comp.name | upper }}>();
+}
+{% endfor %}
+{% for algo in algorithms %}
+inline auto& {{ algo.name }}() {
+    return get_module<ModuleIndex::{{ algo.name | upper }}>();
+}
+{% endfor %}
+
+void init_all_modules();
+void run_1khz();
+void run_500hz();
+void run_100hz();
+void run_50hz();
+void run_10hz();
+
+void tick_uart_bridge();
+void tick_can_bridge();
+void tick_telemetry();
+
+void stop_all_modules();
+void resume_all_modules();
+void set_module_error(ModuleIndex idx, uint32_t error_code);
+
+template<ModuleIndex Idx>
+void set_error(uint32_t error_code) {
+    auto& mod = get_module<Idx>();
+    mod.set_error(error_code);
+    if constexpr (detail::has_on_error_v<std::decay_t<decltype(mod)>>) {
+        mod.on_error(error_code);
+    }
+}
+
+template<ModuleIndex Idx>
+void stop_module() {
+    auto& mod = get_module<Idx>();
+    if (mod.state == ModuleState::RUNNING) {
+        mod.transition_to(ModuleState::STOPPED);
+        if constexpr (detail::has_on_stop_v<std::decay_t<decltype(mod)>>) {
+            mod.on_stop();
+        }
+    }
+}
+
+template<ModuleIndex Idx>
+bool resume_module() {
+    auto& mod = get_module<Idx>();
+    if (mod.state == ModuleState::STOPPED) {
+        if constexpr (detail::has_on_resume_v<std::decay_t<decltype(mod)>>) {
+            bool success = mod.on_resume();
+            if (success) {
+                mod.transition_to(ModuleState::RUNNING);
+                return true;
+            }
+            return false;
+        } else {
+            mod.transition_to(ModuleState::RUNNING);
+            return true;
+        }
+    }
+    return false;
+}
+
+}
+}

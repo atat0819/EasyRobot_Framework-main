@@ -1,0 +1,129 @@
+# Test Configuration: 达妙电机云台
+# 测试场景：云台使用达妙（DM）电机
+
+extends:
+  - "system/motors.yaml"
+  - "system/sensors.yaml"
+  - "system/defaults.yaml"
+  - "system/hardware.yaml"
+
+robot:
+  name: "DMGimbalTest"
+  version: "1.0.0"
+  description: "达妙电机云台测试"
+  board: "A_BOARD"
+
+hardware:
+  can_buses:
+    - name: CAN_1
+      handle: hcan1
+    - name: CAN_2
+      handle: hcan2
+  uarts:
+    - name: UART_6
+      handle: huart6
+
+components:
+  # 达妙电机 - Yaw轴
+  - name: dm_motor_yaw
+    type: DM_J4310
+    bus: CAN_1
+    motor_id: 1
+    topic_fb: "motor/yaw/fb"
+    topic_cmd: "motor/yaw/cmd"
+    frequency: 1000
+    params:
+      p_min: -3.14159
+      p_max: 3.14159
+      v_min: -30.0
+      v_max: 30.0
+      t_min: -2.0
+      t_max: 2.0
+      kp_min: 0.0
+      kp_max: 500.0
+      kd_min: 0.0
+      kd_max: 5.0
+
+  # 达妙电机 - Pitch轴
+  - name: dm_motor_pitch
+    type: DM_J4310
+    bus: CAN_1
+    motor_id: 2
+    topic_fb: "motor/pitch/fb"
+    topic_cmd: "motor/pitch/cmd"
+    frequency: 1000
+    params:
+      p_min: -3.14159
+      p_max: 3.14159
+      v_min: -30.0
+      v_max: 30.0
+      t_min: -2.0
+      t_max: 2.0
+      kp_min: 0.0
+      kp_max: 500.0
+      kd_min: 0.0
+      kd_max: 5.0
+
+  # IMU
+  - name: hi14_imu
+    type: HI14_IMU
+    frequency: 1000
+    topic_fb: "imu/data"
+    uart_instance: UART8
+
+  # 遥控器
+  - name: remote
+    type: DT7_Remote
+    bus: UART
+    handle: huart1
+    topic_fb: "remote/dt7/fb"
+    frequency: 50
+
+algorithms:
+  - name: gimbal
+    type: GimbalAxisContainer
+    frequency: 1000
+    params:
+      axis_count: 2
+      axes:
+        - name: "yaw"
+          mode: "POSITION_SHORTEST"
+          pid:
+            kp: 0.5
+            ki: 0.0
+            kd: 0.0
+            output_max: 5000.0
+            output_min: -5000.0
+            integral_max: 500.0
+          feedforward:
+            type: "none"
+        - name: "pitch"
+          mode: "POSITION"
+          pid:
+            kp: 2.0
+            ki: 0.0
+            kd: 0.1
+            output_max: 2000.0
+            output_min: -2000.0
+            integral_max: 400.0
+          feedforward:
+            type: "none"
+      max_yaw_speed: 20.0
+      max_pitch_speed: 20.0
+      use_imu_yaw: true
+    subscriptions:
+      - alias: REMOTE
+        topic: "remote/dt7/fb"
+      - alias: IMU
+        topic: "imu/data"
+      - alias: YAW_FB
+        topic: "motor/yaw/fb"
+      - alias: PITCH_FB
+        topic: "motor/pitch/fb"
+    publications:
+      - alias: YAW_CMD
+        topic: "motor/yaw/cmd"
+      - alias: PITCH_CMD
+        topic: "motor/pitch/cmd"
+      - alias: YAW_OFFSET
+        topic: "gimbal/yaw_offset"

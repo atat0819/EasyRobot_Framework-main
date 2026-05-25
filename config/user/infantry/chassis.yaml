@@ -1,0 +1,146 @@
+# Infantry Chassis Configuration
+# 步兵底盘配置
+
+extends:
+  - "system/motors.yaml"
+  - "system/sensors.yaml"
+  - "system/defaults.yaml"
+  - "system/hardware.yaml"
+
+robot:
+  name: "InfantryChassis"
+  version: "1.0.0"
+  description: "步兵麦轮底盘 - 4轮全向移动"
+  board: "A_BOARD"
+
+hardware:
+  can_buses:
+    - name: CAN_1
+      handle: hcan1
+    - name: CAN_2
+      handle: hcan2
+
+components:
+  - name: motor_fl
+    type: DJI_M3508
+    bus: CAN_1
+    id: 0x203
+    topic_fb: "motor/fl/fb"
+    topic_cmd: "motor/fl/cmd"
+    frequency: 1000
+
+  - name: motor_fr
+    type: DJI_M3508
+    bus: CAN_1
+    id: 0x202
+    topic_fb: "motor/fr/fb"
+    topic_cmd: "motor/fr/cmd"
+    frequency: 1000
+
+  - name: motor_bl
+    type: DJI_M3508
+    bus: CAN_1
+    id: 0x204
+    topic_fb: "motor/bl/fb"
+    topic_cmd: "motor/bl/cmd"
+    frequency: 1000
+
+  - name: motor_br
+    type: DJI_M3508
+    bus: CAN_1
+    id: 0x201
+    topic_fb: "motor/br/fb"
+    topic_cmd: "motor/br/cmd"
+    frequency: 1000
+
+algorithms:
+  - name: commander
+    type: Commander
+    frequency: 500
+    params:
+      max_vx: 2.0
+      max_vy: 2.0
+      max_vw: 15.0
+      remote_timeout_ms: 200
+      yaw_offset_timeout_ms: 100
+      log_interval: 500
+      follow_config:
+        kp: 2.0
+        ki: 0.0
+        kd: 0.0
+        output_max: 15.0
+        output_min: -15.0
+        integral_max: 5.0
+        follow_threshold: 0.05
+      spin_config:
+        spin_speed: 2
+        max_vx: 2.0
+        max_vy: 2.0
+        max_vw: 15.0
+    subscriptions:
+      - alias: REMOTE
+        topic: "remote/dt7/fb"
+      - alias: IMU
+        topic: "imu/data"
+      - alias: YAW_OFFSET
+        topic: "gimbal/yaw_offset"
+    publications:
+      - alias: CHASSIS_CMD
+        topic: "commander/chassis_vel_cmd"
+
+  - name: chassis
+    type: UniversalChassis
+    frequency: 1000
+    params:
+      wheel_count: 4
+      max_vx: 2.0
+      max_vy: 2.0
+      max_vw: 15.0
+      command_timeout_ms: 100
+      solver_type: "mecanum"
+      solver_config:
+        wheel_radius: 0.08
+        wheelbase_x: 0.20
+        wheelbase_y: 0.22
+        gear_ratio: 1.0
+      pid:
+        kp: 1.5
+        ki: 0.0
+        kd: 0.0
+        output_max: 30.0
+        output_min: -30.0
+        integral_max: 0.0
+    subscriptions:
+      - alias: CHASSIS_CMD
+        topic: "commander/chassis_vel_cmd"
+      - alias: MOTOR_FL_FB
+        topic: "motor/fl/fb"
+      - alias: MOTOR_FR_FB
+        topic: "motor/fr/fb"
+      - alias: MOTOR_BL_FB
+        topic: "motor/bl/fb"
+      - alias: MOTOR_BR_FB
+        topic: "motor/br/fb"
+    publications:
+      - alias: MOTOR_FL_CMD
+        topic: "motor/fl/cmd"
+      - alias: MOTOR_FR_CMD
+        topic: "motor/fr/cmd"
+      - alias: MOTOR_BL_CMD
+        topic: "motor/bl/cmd"
+      - alias: MOTOR_BR_CMD
+        topic: "motor/br/cmd"
+
+bridges:
+  - type: CAN
+    bus: CAN_2
+    import:
+      - topic: "remote/dt7/fb"
+        id: 0x010
+        type: "RemoteData"
+      - topic: "imu/data"
+        id: 0x011
+        type: "IMUData"
+      - topic: "gimbal/yaw_offset"
+        id: 0x014
+        type: "GimbalYawOffset"

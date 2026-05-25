@@ -1,0 +1,117 @@
+CompileFlags:
+  Compiler: /opt/homebrew/bin/arm-none-eabi-g++
+  CompilationDatabase: None
+  
+  Add:
+    - "-std=c++17"
+    - "-DUSE_HAL_DRIVER"
+    - "-DDEBUG"
+    - "-Wall"
+    - "-fdata-sections"
+    - "-ffunction-sections"
+    - "-fno-rtti"
+    - "-fno-exceptions"
+    - "-fno-threadsafe-statics"
+    - "-nostdinc"
+    - "-nostdinc++"
+    - "-isystem/Applications/ArmGNUToolchain/15.2.rel1/arm-none-eabi/arm-none-eabi/include/c++/15.2.1"
+    - "-isystem/Applications/ArmGNUToolchain/15.2.rel1/arm-none-eabi/arm-none-eabi/include/c++/15.2.1/arm-none-eabi"
+    - "-isystem/Applications/ArmGNUToolchain/15.2.rel1/arm-none-eabi/lib/gcc/arm-none-eabi/15.2.1/include"
+    - "-isystem/Applications/ArmGNUToolchain/15.2.rel1/arm-none-eabi/lib/gcc/arm-none-eabi/15.2.1/include-fixed"
+    - "-isystem/Applications/ArmGNUToolchain/15.2.rel1/arm-none-eabi/arm-none-eabi/include"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/EasyRobot"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/EasyRobot/Core"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/EasyRobot/Modules"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/EasyRobot/Tests"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/EasyRobot/Drivers"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/EasyRobot/Algorithms"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/EasyRobot/Generated"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/build/a_debug/Generated"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/build/a_release/Generated"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/build/c_debug/Generated"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/build/c_release/Generated"
+  
+  Remove:
+    - "-mcpu=cortex-m4"
+    - "-mfpu=fpv4-sp-d16"
+    - "-mfloat-abi=hard"
+    - "-mthumb"
+
+---
+If:
+  PathMatch: ".*EasyRobot.*"
+CompileFlags:
+  Add:
+    - "-DSTM32F407xx"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_C_F407/Drivers/RTT"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_C_F407/Core/Inc"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_C_F407/Drivers/STM32F4xx_HAL_Driver/Inc"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_C_F407/Drivers/STM32F4xx_HAL_Driver/Inc/Legacy"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_C_F407/Middlewares/Third_Party/FreeRTOS/Source/include"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_C_F407/Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_C_F407/Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_C_F407/Drivers/CMSIS/Device/ST/STM32F4xx/Include"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_C_F407/Drivers/CMSIS/Include"
+
+---
+If:
+  PathMatch: ".*Board_A_F427.*"
+CompileFlags:
+  Add:
+    - "-DSTM32F427xx"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_A_F427/Drivers/RTT"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_A_F427/Core/Inc"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_A_F427/Drivers/STM32F4xx_HAL_Driver/Inc"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_A_F427/Drivers/STM32F4xx_HAL_Driver/Inc/Legacy"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_A_F427/Middlewares/Third_Party/FreeRTOS/Source/include"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_A_F427/Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_A_F427/Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_A_F427/Drivers/CMSIS/Device/ST/STM32F4xx/Include"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_A_F427/Drivers/CMSIS/Include"
+
+---
+If:
+  PathMatch: ".*Board_C_F407.*"
+CompileFlags:
+  Add:
+    - "-DSTM32F407xx"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_C_F407/Drivers/RTT"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_C_F407/Core/Inc"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_C_F407/Drivers/STM32F4xx_HAL_Driver/Inc"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_C_F407/Drivers/STM32F4xx_HAL_Driver/Inc/Legacy"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_C_F407/Middlewares/Third_Party/FreeRTOS/Source/include"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_C_F407/Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_C_F407/Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_C_F407/Drivers/CMSIS/Device/ST/STM32F4xx/Include"
+    - "-I/Users/zhouzhanen/EasyRobot_Framework/BSP/Board_C_F407/Drivers/CMSIS/Include"
+
+---
+Diagnostics:
+  UnusedIncludes: None
+  MissingIncludes: None
+  Suppress:
+    - "redefinition_different_typedef"
+  ClangTidy:
+    Add:
+      - "modernize-*"
+      - "bugprone-*"
+      - "performance-*"
+    Remove:
+      - "modernize-use-trailing-return-type"
+      - "modernize-use-auto"
+      - "readability-identifier-length"
+      - "cppcoreguidelines-avoid-magic-numbers"
+      - "readability-magic-numbers"
+      - "cppcoreguidelines-pro-type-static-cast-downcast"
+
+InlayHints:
+  Enabled: Yes
+  ParameterNames: Yes
+  DeducedTypes: Yes
+  Designators: Yes
+
+Hover:
+  ShowAKA: Yes
+
+Index:
+  Background: Build

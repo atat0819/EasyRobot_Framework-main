@@ -1,0 +1,32 @@
+# System Sensor Configuration
+# 传感器硬件参数配置
+
+sensors:
+  # HI14 IMU 参数
+  HI14_IMU:
+    type: "HI14_IMU"
+    frame_size: 54
+    frequency: 1000
+    q31_angle_scale: 87.890625
+    q15_gyro_scale: 0.0275
+    q15_quat_scale: 0.0001
+    description: "HI14 IMU 惯性测量单元"
+    
+  # HI12 IMU 参数
+  HI12_IMU:
+    type: "HI12_IMU"
+    frame_size: 82
+    frequency: 1000
+    description: "HI12 IMU 惯性测量单元"
+    
+  # DT7 遥控器参数
+  DT7_Remote:
+    type: "DT7_Remote"
+    frame_size: 18
+    frequency: 50
+    channel_value_max: 1684
+    channel_value_mid: 1024
+    channel_value_min: 364
+    channel_value_range: 660
+    offline_timeout_ms: 200
+    description: "大疆 DT7 遥控器"

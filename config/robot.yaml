@@ -1,0 +1,77 @@
+robot:
+  name: "SinWaveTest"
+  version: "1.0.0"
+
+hardware:
+  can_buses:
+    - name: CAN_1
+      handle: hcan1
+    - name: CAN_2
+      handle: hcan2
+
+components:
+  - name: yaw_motor
+    type: DJI_GM6020
+    bus: CAN_1
+    id: 0x205
+    topic_fb: "motor/yaw/fb"
+    topic_cmd: "motor/yaw/cmd"
+    frequency: 1000
+
+  - name: pitch_motor
+    type: DJI_GM6020
+    bus: CAN_1
+    id: 0x206
+    topic_fb: "motor/pitch/fb"
+    topic_cmd: "motor/pitch/cmd"
+    frequency: 1000
+
+algorithms:
+  - name: gimbal
+    type: GimbalModule
+    frequency: 1000
+    params:
+      yaw_pid:
+        kp: 5.0
+        ki: 0.5
+        kd: 0.0
+        output_max: 30000.0
+        output_min: -30000.0
+        integral_max: 5000.0
+      pitch_pid:
+        kp: 5.0
+        ki: 0.5
+        kd: 0.0
+        output_max: 30000.0
+        output_min: -30000.0
+        integral_max: 5000.0
+      pitch2_pid:
+        kp: 5.0
+        ki: 0.5
+        kd: 0.0
+        output_max: 30000.0
+        output_min: -30000.0
+        integral_max: 5000.0
+      friction_value: 0.0
+      gravity_k: 0.0
+      gravity_phi: 0.0
+      test_mode: true
+      sin_amplitude: 4096.0
+      sin_period: 2.0
+      pitch1_fixed_angle: 70.0
+      max_yaw_speed: 100.0
+      max_pitch2_speed: 50.0
+    subscriptions:
+      - alias: YAW_FB
+        topic: "motor/yaw/fb"
+      - alias: PITCH_FB
+        topic: "motor/pitch/fb"
+      - alias: PITCH2_FB
+        topic: "motor/pitch/fb"
+    publications:
+      - alias: YAW_CMD
+        topic: "motor/yaw/cmd"
+      - alias: PITCH_CMD
+        topic: "motor/pitch/cmd"
+      - alias: PITCH2_CMD
+        topic: "motor/pitch/cmd"

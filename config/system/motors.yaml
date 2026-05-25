@@ -1,0 +1,109 @@
+# System Motor Configuration
+# 电机硬件参数配置
+# 参数来源：EasyRobot/Drivers/DJI_Motor.hpp, LK_Motor.hpp, DM_Motor.hpp
+
+motors:
+  # DJI M3508 电机参数
+  # MotorParameters(268.0 / 17.0, 0.3, 16384, 20, 8192)
+  DJI_M3508:
+    type: "DJI_M3508"
+    encoder_resolution: 8192
+    reduction_ratio: 15.764705882352941  # 268.0 / 17.0
+    torque_constant: 0.3
+    feedback_current_max: 16384
+    current_max: 20
+    offline_timeout_ms: 100
+    description: "DJI M3508 无刷电机 - 3508 减速电机"
+    
+  # DJI M2006 电机参数
+  # MotorParameters(36.0, 0.18 / 36.0, 16384, 10, 8192)
+  DJI_M2006:
+    type: "DJI_M2006"
+    encoder_resolution: 8192
+    reduction_ratio: 36.0
+    torque_constant: 0.005  # 0.18 / 36.0
+    feedback_current_max: 16384
+    current_max: 10
+    offline_timeout_ms: 100
+    description: "DJI M2006 无刷电机 - 2006 减速电机"
+    
+  # DJI GM6020 云台电机
+  # MotorParameters(1.0, 0.7, 16384, 3, 8192)
+  DJI_GM6020:
+    type: "DJI_GM6020"
+    encoder_resolution: 8192
+    reduction_ratio: 1.0
+    torque_constant: 0.7
+    feedback_current_max: 16384
+    current_max: 3
+    offline_timeout_ms: 100
+    description: "DJI GM6020 云台电机"
+    
+  # LK4010 电机参数
+  # MotorParameters(10.0, 0.06, 4096, 2.7, 65536.0)
+  LK4010:
+    type: "LK4010"
+    encoder_resolution: 65536
+    reduction_ratio: 10.0
+    torque_constant: 0.06
+    feedback_current_max: 4096
+    current_max: 2.7
+    offline_timeout_ms: 100
+    description: "LK4010 无刷电机"
+    
+  # LK4005 电机参数（与 LK4010 相同）
+  LK4005:
+    type: "LK4005"
+    encoder_resolution: 65536
+    reduction_ratio: 10.0
+    torque_constant: 0.06
+    feedback_current_max: 4096
+    current_max: 2.7
+    offline_timeout_ms: 100
+    description: "LK4005 无刷电机"
+    
+  # DM J4310 电机参数
+  DM_J4310:
+    type: "DM_Motor"
+    encoder_resolution: 8192
+    p_min: -3.141592653589793
+    p_max: 3.141592653589793
+    v_min: -30.0
+    v_max: 30.0
+    t_min: -2.0
+    t_max: 2.0
+    kp_min: 0.0
+    kp_max: 500.0
+    kd_min: 0.0
+    kd_max: 5.0
+    offline_timeout_ms: 100
+    description: "DM J4310 电机"
+
+# CAN ID 映射表
+can_id_mapping:
+  # DJI 电机 CAN ID 分配
+  DJI_M3508:
+    control_ids:
+      - 0x200  # ID 0x201-0x204 (电流控制)
+      - 0x1FF  # ID 0x205-0x208 (电流控制)
+    feedback_base: 0x201
+    
+  DJI_M2006:
+    control_ids:
+      - 0x200  # ID 0x201-0x204 (电流控制)
+      - 0x1FF  # ID 0x205-0x208 (电流控制)
+    feedback_base: 0x201
+    
+  DJI_GM6020:
+    control_ids:
+      - 0x1FF  # ID 0x205-0x208 (电压控制)
+      - 0x2FF  # ID 0x209-0x20B (电压控制)
+    feedback_base: 0x205
+    
+  LK4010:
+    control_base: 0x140  # 控制帧基础ID
+    feedback_base: 0x240  # 反馈帧基础ID
+    
+  LK4005:
+    control_base: 0x140
+    feedback_base: 0x240

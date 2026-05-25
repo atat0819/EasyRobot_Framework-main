@@ -1,0 +1,88 @@
+#pragma once
+
+#include <cstdint>
+#include <cstddef>
+
+namespace ER {
+namespace Generated {
+namespace Bridge {
+
+struct BridgeConfig {
+    static constexpr size_t MAX_CAN_EXPORTERS = 8;
+    static constexpr size_t MAX_CAN_IMPORTERS = 8;
+    static constexpr size_t MAX_UART_EXPORTERS = 4;
+    static constexpr size_t MAX_UART_IMPORTERS = 4;
+    
+    struct CANExportEntry {
+        const char* topic;
+        uint32_t can_id;
+        const char* bus;
+        const char* data_type;
+    };
+    
+    struct CANImportEntry {
+        const char* topic;
+        uint32_t can_id;
+        const char* bus;
+        const char* data_type;
+    };
+    
+    struct UARTExportEntry {
+        const char* topic;
+        uint16_t topic_id;
+        const char* bus;
+        const char* data_type;
+    };
+    
+    struct UARTImportEntry {
+        const char* topic;
+        uint16_t topic_id;
+        const char* bus;
+        const char* data_type;
+    };
+    
+    static constexpr CANExportEntry can_exports[] = {
+{% for exp in can_exporters %}
+        {"{{ exp.topic }}", {{ exp.can_id | hex }}, "{{ exp.bus }}", "{{ exp.data_type }}"},
+{% endfor %}
+{% if can_exporters | length == 0 %}
+        {nullptr, 0, nullptr, nullptr}
+{% endif %}
+    };
+    
+    static constexpr CANImportEntry can_imports[] = {
+{% for imp in can_importers %}
+        {"{{ imp.topic }}", {{ imp.can_id | hex }}, "{{ imp.bus }}", "{{ imp.data_type }}"},
+{% endfor %}
+{% if can_importers | length == 0 %}
+        {nullptr, 0, nullptr, nullptr}
+{% endif %}
+    };
+    
+    static constexpr UARTExportEntry uart_exports[] = {
+{% for exp in uart_exporters %}
+        {"{{ exp.topic }}", {{ exp.topic_id | hex }}, "{{ exp.bus }}", "{{ exp.data_type }}"},
+{% endfor %}
+{% if uart_exporters | length == 0 %}
+        {nullptr, 0, nullptr, nullptr}
+{% endif %}
+    };
+    
+    static constexpr UARTImportEntry uart_imports[] = {
+{% for imp in uart_importers %}
+        {"{{ imp.topic }}", {{ imp.topic_id | hex }}, "{{ imp.bus }}", "{{ imp.data_type }}"},
+{% endfor %}
+{% if uart_importers | length == 0 %}
+        {nullptr, 0, nullptr, nullptr}
+{% endif %}
+    };
+    
+    static constexpr size_t can_export_count = {{ can_exporters | length }};
+    static constexpr size_t can_import_count = {{ can_importers | length }};
+    static constexpr size_t uart_export_count = {{ uart_exporters | length }};
+    static constexpr size_t uart_import_count = {{ uart_importers | length }};
+};
+
+}
+}
+}

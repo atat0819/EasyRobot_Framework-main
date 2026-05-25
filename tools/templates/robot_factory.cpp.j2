@@ -1,0 +1,467 @@
+#include "robot_factory.hpp"
+#include "../Core/DWT.hpp"
+#include "../Core/UARTBridge.hpp"
+#include "../Core/TopicBridge.hpp"
+#include "../Core/TelemetryStream.hpp"
+#include "../Core/EasyLog.hpp"
+
+namespace ER {
+namespace Generated {
+
+namespace detail_init {
+{% set used_types = [] %}
+{% for comp in components %}
+{% if comp.type not in used_types %}
+{% set _ = used_types.append(comp.type) %}
+{% endif %}
+{% endfor %}
+{% if 'TestMotor_Stop' in used_types %}
+    inline TestMotor_Stop make_test_stop(const char* bus, uint16_t id, TopicId fb, TopicId cmd) {
+        return TestMotor_Stop(HardwarePool::get_can_bus(bus), id, fb, cmd);
+    }
+{% endif %}
+{% if 'TestMotor_Error' in used_types %}
+    inline TestMotor_Error make_test_error(const char* bus, uint16_t id, TopicId fb, TopicId cmd) {
+        return TestMotor_Error(HardwarePool::get_can_bus(bus), id, fb, cmd);
+    }
+{% endif %}
+}
+
+AllModules* modules_ptr = nullptr;
+
+AllModules modules = std::make_tuple(
+{% for comp in components %}
+{% set comp_init = comp_config_inits.get(comp.name) %}
+{% if comp_init is not none %}
+    {{ comp.qualified_type }}({{ comp_init }}){% if not loop.last or algorithms %},{% endif %}
+
+{% elif comp.type == 'TestMotor_Stop' %}
+    detail_init::make_test_stop("{{ comp.bus }}", {{ comp.id | hex }},
+        TopicId::{{ comp.topic_fb | replace('/', '_') | upper }},
+        TopicId::{{ comp.topic_cmd | replace('/', '_') | upper }}){% if not loop.last or algorithms %},{% endif %}
+
+{% elif comp.type == 'TestMotor_Error' %}
+    detail_init::make_test_error("{{ comp.bus }}", {{ comp.id | hex }},
+        TopicId::{{ comp.topic_fb | replace('/', '_') | upper }},
+        TopicId::{{ comp.topic_cmd | replace('/', '_') | upper }}){% if not loop.last or algorithms %},{% endif %}
+
+{% elif comp.type == 'LK_Motor' or comp.type == 'LK4005' or comp.type == 'LKMotorDriver' %}
+    Drivers::LKMotorDriver("{{ comp.name }}", HardwarePool::get_can_bus("{{ comp.bus }}"), {{ comp.id | hex }}, {{ comp.frequency }}){% if not loop.last or algorithms %},{% endif %}
+
+{% elif comp.type == 'HI14_IMU' %}
+    Drivers::HI14_IMU("{{ comp.name }}", Frequency::Freq_{{ comp.frequency }}Hz, TopicId::{{ comp.topic_fb | replace('/', '_') | upper }}{% if comp.uart_instance %}, {{ comp.uart_instance }}{% endif %}){% if not loop.last or algorithms %},{% endif %}
+
+{% elif comp.type == 'RMRefereeSystem' %}
+    Drivers::RMRefereeSystem(){% if not loop.last or algorithms %},{% endif %}
+
+{% endif %}
+{% endfor %}
+{% for algo in algorithms %}
+{% set config_init = algo_config_inits.get(algo.name) %}
+{% if config_init is not none %}
+{% set module_info = module_types.get(algo.type) %}
+{% if module_info and module_info.config_type %}
+    Modules::{{ algo.type }}("{{ algo.name }}", Frequency::Freq_{{ algo.frequency }}Hz, {{ module_info.config_type }}{{ config_init }}){% if not loop.last %},{% endif %}
+
+{% else %}
+    Modules::{{ algo.type }}("{{ algo.name }}", Frequency::Freq_{{ algo.frequency }}Hz, Modules::{{ algo.type }}::Config{{ config_init }}){% if not loop.last %},{% endif %}
+
+{% endif %}
+{% else %}
+    {{ algo.type }}("{{ algo.name }}", Frequency::Freq_{{ algo.frequency }}Hz){% if not loop.last %},{% endif %}
+
+{% endif %}
+{% endfor %}
+);
+
+namespace detail {
+
+template<typename T>
+constexpr void call_on_init(T& mod) {
+    if constexpr (ER::detail::has_on_init_v<T>) {
+        bool success = mod.on_init();
+        if (success) {
+            mod.transition_to(ModuleState::RUNNING);
+            LOG_I("[%s] Init OK -> RUNNING", mod.name);
+        } else {
+            mod.transition_to(ModuleState::ERROR);
+            LOG_E("[%s] Init FAILED -> ERROR", mod.name);
+        }
+    } else {
+        mod.transition_to(ModuleState::RUNNING);
+        LOG_D("[%s] No on_init, auto -> RUNNING", mod.name);
+    }
+}
+
+template<typename T>
+constexpr void call_on_update(T& mod) {
+    if (mod.is_running()) {
+        if constexpr (ER::detail::has_on_update_v<T>) {
+            mod.on_update();
+        }
+    }
+}
+
+template<typename T>
+constexpr void call_on_error(T& mod, uint32_t code) {
+    mod.set_error(code);
+    if constexpr (ER::detail::has_on_error_v<T>) {
+        mod.on_error(code);
+    }
+    LOG_E("[%s] Error 0x%08X", mod.name, code);
+}
+
+template<typename T>
+constexpr void call_on_stop(T& mod) {
+    if (mod.is_running()) {
+        mod.transition_to(ModuleState::STOPPED);
+        if constexpr (ER::detail::has_on_stop_v<T>) {
+            mod.on_stop();
+        }
+        LOG_I("[%s] Stopped", mod.name);
+    }
+}
+
+template<typename T>
+constexpr bool call_on_resume(T& mod) {
+    if (mod.is_stopped()) {
+        if constexpr (ER::detail::has_on_resume_v<T>) {
+            bool success = mod.on_resume();
+            if (success) {
+                mod.transition_to(ModuleState::RUNNING);
+                LOG_I("[%s] Resumed -> RUNNING", mod.name);
+                return true;
+            }
+            LOG_E("[%s] Resume failed", mod.name);
+            return false;
+        } else {
+            mod.transition_to(ModuleState::RUNNING);
+            LOG_I("[%s] Resumed -> RUNNING", mod.name);
+            return true;
+        }
+    }
+    return false;
+}
+
+template<typename Tuple, std::size_t... I>
+constexpr void init_impl(Tuple& t, std::index_sequence<I...>) {
+    (call_on_init(std::get<I>(t)), ...);
+}
+
+template<typename Tuple, std::size_t... I>
+constexpr void update_1khz_impl(Tuple& t, std::index_sequence<I...>) {
+    ((std::get<I>(t).get_frequency() >= 1000
+      ? (void)call_on_update(std::get<I>(t))
+      : (void)0), ...);
+}
+
+template<typename Tuple, std::size_t... I>
+constexpr void update_500hz_impl(Tuple& t, std::index_sequence<I...>) {
+    ((std::get<I>(t).get_frequency() >= 500
+      ? (void)call_on_update(std::get<I>(t))
+      : (void)0), ...);
+}
+
+template<typename Tuple, std::size_t... I>
+constexpr void update_100hz_impl(Tuple& t, std::index_sequence<I...>) {
+    ((std::get<I>(t).get_frequency() >= 100
+      ? (void)call_on_update(std::get<I>(t))
+      : (void)0), ...);
+}
+
+template<typename Tuple, std::size_t... I>
+constexpr void update_50hz_impl(Tuple& t, std::index_sequence<I...>) {
+    ((std::get<I>(t).get_frequency() >= 50
+      ? (void)call_on_update(std::get<I>(t))
+      : (void)0), ...);
+}
+
+template<typename Tuple, std::size_t... I>
+constexpr void update_10hz_impl(Tuple& t, std::index_sequence<I...>) {
+    ((std::get<I>(t).get_frequency() >= 10
+      ? (void)call_on_update(std::get<I>(t))
+      : (void)0), ...);
+}
+
+template<typename Tuple, std::size_t... I>
+constexpr void stop_impl(Tuple& t, std::index_sequence<I...>) {
+    (call_on_stop(std::get<I>(t)), ...);
+}
+
+template<typename Tuple, std::size_t... I>
+constexpr void resume_impl(Tuple& t, std::index_sequence<I...>) {
+    (call_on_resume(std::get<I>(t)), ...);
+}
+
+template<typename Tuple, std::size_t... I>
+constexpr void set_error_impl(Tuple& t, size_t idx, uint32_t code, std::index_sequence<I...>) {
+    ((I == idx ? (void)call_on_error(std::get<I>(t), code) : (void)0), ...);
+}
+
+}
+
+namespace uart_bridge {
+{% for exp in uart_exporters %}
+static ER::Bridge::UART_TopicExporter<ER::{{ exp.data_type }}>* exporter_{{ exp.topic_enum | lower }} = nullptr;
+{% endfor %}
+
+void init() {
+{% for exp in uart_exporters %}
+    static ER::Bridge::UART_TopicExporter<ER::{{ exp.data_type }}> exporter_{{ exp.topic_enum | lower }}_inst(
+        &ER::get_topic<ER::{{ exp.data_type }}>(ER::TopicId::{{ exp.topic_enum }}),
+        ER::HardwarePool::get_uart("{{ exp.bus }}"),
+        {{ exp.topic_id }}
+    );
+    exporter_{{ exp.topic_enum | lower }} = &exporter_{{ exp.topic_enum | lower }}_inst;
+{% endfor %}
+{% for imp in uart_importers %}
+    ER::get_topic<ER::{{ imp.data_type }}>(ER::TopicId::{{ imp.topic_enum }}).set_name("{{ imp.topic }}");
+    ER::Bridge::UART_Bridge_Router::instance().add_route<ER::{{ imp.data_type }}>(
+        {{ imp.topic_id }}, &ER::get_topic<ER::{{ imp.data_type }}>(ER::TopicId::{{ imp.topic_enum }}));
+    ER::Bridge::UART_Bridge_Router::instance().bind_to_uart(
+        ER::HardwarePool::get_uart("{{ imp.bus }}"));
+{% endfor %}
+}
+
+void tick_export() {
+{% for exp in uart_exporters %}
+    if (exporter_{{ exp.topic_enum | lower }}) {
+        exporter_{{ exp.topic_enum | lower }}->tick();
+    }
+{% if not loop.last %}
+    {
+        uint32_t start = HAL_GetTick();
+        while (HAL_GetTick() - start < 2) {
+            __NOP();
+        }
+    }
+{% endif %}
+{% endfor %}
+}
+}
+
+namespace can_bridge {
+{% for exp in can_exporters %}
+static ER::Bridge::CAN_TopicExporter<ER::{{ exp.data_type }}>* exporter_{{ exp.topic_enum | lower }} = nullptr;
+{% endfor %}
+{% for imp in can_importers %}
+static ER::Bridge::CAN_TopicImporter<ER::{{ imp.data_type }}>* importer_{{ imp.topic_enum | lower }} = nullptr;
+{% endfor %}
+
+void init() {
+{% for exp in can_exporters %}
+    ER::get_topic<ER::{{ exp.data_type }}>(ER::TopicId::{{ exp.topic_enum }}).set_name("{{ exp.topic }}");
+    static ER::Bridge::CAN_TopicExporter<ER::{{ exp.data_type }}> exporter_{{ exp.topic_enum | lower }}_inst(
+        &ER::get_topic<ER::{{ exp.data_type }}>(ER::TopicId::{{ exp.topic_enum }}),
+        ER::HardwarePool::get_can_bus("{{ exp.bus }}"),
+        {{ exp.can_id | hex }},
+        {{ exp.interval_ms }},
+        {{ exp.initial_delay_ms }}
+    );
+    exporter_{{ exp.topic_enum | lower }} = &exporter_{{ exp.topic_enum | lower }}_inst;
+{% endfor %}
+{% for imp in can_importers %}
+    ER::get_topic<ER::{{ imp.data_type }}>(ER::TopicId::{{ imp.topic_enum }}).set_name("{{ imp.topic }}");
+    static ER::Bridge::CAN_TopicImporter<ER::{{ imp.data_type }}> importer_{{ imp.topic_enum | lower }}_inst(
+        &ER::get_topic<ER::{{ imp.data_type }}>(ER::TopicId::{{ imp.topic_enum }}),
+        ER::HardwarePool::get_can_bus("{{ imp.bus }}"),
+        {{ imp.can_id | hex }}
+    );
+    importer_{{ imp.topic_enum | lower }} = &importer_{{ imp.topic_enum | lower }}_inst;
+{% endfor %}
+}
+
+void tick_export() {
+{% for exp in can_exporters %}
+    if (exporter_{{ exp.topic_enum | lower }}) {
+        exporter_{{ exp.topic_enum | lower }}->tick();
+    }
+{% endfor %}
+}
+}
+
+namespace telemetry {
+{% if telemetry_streams %}
+{% for stream in telemetry_streams %}
+static ER::TelemetryStream stream_{{ stream.stream_id }}("{{ stream.name }}", {{ stream.stream_id }}, Frequency::Freq_{{ stream.frequency }}Hz, {{ stream.mode }});
+{% endfor %}
+
+void init() {
+{% for stream in telemetry_streams %}
+{% for topic_info in stream.topic_enums %}
+    stream_{{ stream.stream_id }}.add_source(&ER::get_topic<ER::{{ topic_info.data_type }}>(ER::TopicId::{{ topic_info.topic_enum }}));
+{% endfor %}
+    ER::TelemetryStreamManager::instance().register_stream(&stream_{{ stream.stream_id }});
+    LOG_I("[Telemetry] Stream %d '%s' initialized (%d topics, %dHz)", ,
+        {{ stream.stream_id }}, "{{ stream.name }}", {{ stream.topics | length }}, {{ stream.frequency }});
+{% endfor %}
+}
+
+void tick() {
+    ER::TelemetryStreamManager::instance().tick_all();
+}
+{% else %}
+void init() {}
+void tick() {}
+{% endif %}
+}
+
+void init_all_modules() {
+    modules_ptr = &modules;
+    
+    LOG_I("\r\n=== Module Lifecycle: INIT ===");
+    detail::init_impl(modules, std::make_index_sequence<std::tuple_size_v<AllModules>>{});
+    LOG_I("=== Init Complete ===\r");
+    
+{% for algo in algorithms %}
+{% if algo.type == 'Commander' %}
+{% set behaviors = algo.params.get('behaviors', []) %}
+{% if behaviors %}
+    {
+        Modules::Commander& cmd = std::get<Modules::Commander>(modules);
+{% for behavior in behaviors %}
+{% if behavior.type == 'FreeBehavior' %}
+        static Algorithms::FreeBehavior free_behavior_{{ loop.index }}(
+            {{ behavior.params.get('max_vx', 6.0) }},
+            {{ behavior.params.get('max_vy', 6.0) }},
+            {{ behavior.params.get('max_vw', 10.0) }}
+        );
+        cmd.register_behavior("FREE", &free_behavior_{{ loop.index }});
+{% elif behavior.type == 'FollowBehavior' %}
+        static Algorithms::FollowBehavior follow_behavior_{{ loop.index }}(
+            Algorithms::FollowBehavior::Config{
+                {{ behavior.params.get('kp', 3.0) }},
+                {{ behavior.params.get('ki', 0.0) }},
+                {{ behavior.params.get('kd', 0.5) }},
+                {{ behavior.params.get('output_max', 10.0) }},
+                {{ behavior.params.get('output_min', -10.0) }},
+                {{ behavior.params.get('integral_max', 5.0) }},
+                {{ behavior.params.get('max_vx', 6.0) }},
+                {{ behavior.params.get('max_vy', 6.0) }},
+                {{ behavior.params.get('max_vw', 10.0) }}
+            }
+        );
+        cmd.register_behavior("FOLLOW", &follow_behavior_{{ loop.index }});
+{% elif behavior.type == 'SpinBehavior' %}
+        static Algorithms::SpinBehavior spin_behavior_{{ loop.index }}(
+            Algorithms::SpinBehavior::Config{
+                {{ behavior.params.get('spin_speed', 6.0) }},
+                {{ behavior.params.get('max_vx', 6.0) }},
+                {{ behavior.params.get('max_vy', 6.0) }},
+                {{ behavior.params.get('max_vw', 10.0) }}
+            }
+        );
+        cmd.register_behavior("SPIN", &spin_behavior_{{ loop.index }});
+{% elif behavior.type == 'StopBehavior' %}
+        static Algorithms::StopBehavior stop_behavior_{{ loop.index }};
+        cmd.register_behavior("STOP", &stop_behavior_{{ loop.index }});
+{% elif behavior.type == 'CustomBehavior' %}
+        static {{ behavior.impl_class }} custom_behavior_{{ loop.index }}(
+            {{ behavior.impl_args | default('') }}
+        );
+        cmd.register_behavior("{{ behavior.name }}", &custom_behavior_{{ loop.index }});
+{% endif %}
+{% endfor %}
+{% set input_bindings = algo.params.get('input_bindings', []) %}
+{% if input_bindings %}
+        auto& mapper = InputMapper::instance();
+{% for binding in input_bindings %}
+{% set action = binding.action %}
+{% if binding.trigger %}
+{% set trigger = binding.trigger %}
+        mapper.bind_key(KeyCode::{{ trigger.key }}, KeyState::{{ trigger.state }}, [&cmd]() {
+{% if action.type == 'switch_mode' %}
+            cmd.switch_mode("{{ action.mode }}");
+{% elif action.type == 'emergency_stop' %}
+            cmd.switch_mode("STOP");
+{% elif action.type == 'set_speed' %}
+            cmd.set_speed_multiplier({{ action.multiplier }});
+{% endif %}
+        }, "{{ action.type }}_{{ loop.index }}");
+{% elif binding.triggers %}
+        mapper.bind_combo_key({
+{% for trigger in binding.triggers %}
+            KeyCode::{{ trigger.key }}{% if not loop.last %},{% endif %}
+
+{% endfor %}
+        }, KeyState::{{ binding.triggers[0].state }}, [&cmd]() {
+{% if action.type == 'switch_mode' %}
+            cmd.switch_mode("{{ action.mode }}");
+{% elif action.type == 'emergency_stop' %}
+            cmd.switch_mode("STOP");
+{% elif action.type == 'set_speed' %}
+            cmd.set_speed_multiplier({{ action.multiplier }});
+{% endif %}
+        }, "{{ action.type }}_{{ loop.index }}");
+{% endif %}
+{% endfor %}
+{% else %}
+        cmd.bind_input_actions();
+{% endif %}
+    }
+{% endif %}
+{% endif %}
+{% endfor %}
+    
+    uart_bridge::init();
+    can_bridge::init();
+    telemetry::init();
+}
+
+void run_1khz() {
+    if (!modules_ptr) return;
+    detail::update_1khz_impl(*modules_ptr, std::make_index_sequence<std::tuple_size_v<AllModules>>{});
+}
+
+void run_500hz() {
+    if (!modules_ptr) return;
+    detail::update_500hz_impl(*modules_ptr, std::make_index_sequence<std::tuple_size_v<AllModules>>{});
+}
+
+void run_100hz() {
+    if (!modules_ptr) return;
+    detail::update_100hz_impl(*modules_ptr, std::make_index_sequence<std::tuple_size_v<AllModules>>{});
+}
+
+void run_50hz() {
+    if (!modules_ptr) return;
+    detail::update_50hz_impl(*modules_ptr, std::make_index_sequence<std::tuple_size_v<AllModules>>{});
+}
+
+void run_10hz() {
+    if (!modules_ptr) return;
+    detail::update_10hz_impl(*modules_ptr, std::make_index_sequence<std::tuple_size_v<AllModules>>{});
+}
+
+void tick_uart_bridge() {
+    uart_bridge::tick_export();
+}
+
+void tick_can_bridge() {
+    can_bridge::tick_export();
+}
+
+void tick_telemetry() {
+    telemetry::tick();
+}
+
+void stop_all_modules() {
+    if (!modules_ptr) return;
+    LOG_I("\r\n=== Module Lifecycle: STOP ALL ===");
+    detail::stop_impl(*modules_ptr, std::make_index_sequence<std::tuple_size_v<AllModules>>{});
+}
+
+void resume_all_modules() {
+    if (!modules_ptr) return;
+    LOG_I("\r\n=== Module Lifecycle: RESUME ALL ===");
+    detail::resume_impl(*modules_ptr, std::make_index_sequence<std::tuple_size_v<AllModules>>{});
+}
+
+void set_module_error(ModuleIndex idx, uint32_t error_code) {
+    if (!modules_ptr) return;
+    detail::set_error_impl(*modules_ptr, static_cast<size_t>(idx), error_code,
+                           std::make_index_sequence<std::tuple_size_v<AllModules>>{});
+}
+
+}
+}

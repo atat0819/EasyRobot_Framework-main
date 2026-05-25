@@ -1,0 +1,55 @@
+{
+    "configurations": [
+        {
+            "name": "C Board (STM32F407)",
+            "includePath": [
+                "${workspaceFolder}/EasyRobot/**",
+                "${workspaceFolder}/BSP/Board_C_F407/Core/Inc",
+                "${workspaceFolder}/BSP/Board_C_F407/Drivers/STM32F4xx_HAL_Driver/Inc",
+                "${workspaceFolder}/BSP/Board_C_F407/Drivers/STM32F4xx_HAL_Driver/Inc/Legacy",
+                "${workspaceFolder}/BSP/Board_C_F407/Drivers/CMSIS/Device/ST/STM32F4xx/Include",
+                "${workspaceFolder}/BSP/Board_C_F407/Drivers/CMSIS/Include",
+                "${workspaceFolder}/BSP/Board_C_F407/Drivers/RTT",
+                "${workspaceFolder}/BSP/Board_C_F407/Middlewares/Third_Party/FreeRTOS/Source/include",
+                "${workspaceFolder}/BSP/Board_C_F407/Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2",
+                "${workspaceFolder}/BSP/Board_C_F407/Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F"
+            ],
+            "defines": [
+                "STM32F407xx",
+                "USE_HAL_DRIVER",
+                "DEBUG"
+            ],
+            "compilerPath": "D:/STM32_Tools/gcc/bin/arm-none-eabi-g++.exe",
+            "cStandard": "c11",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "gcc-arm",
+            "compileCommands": "${workspaceFolder}/build/c_debug/compile_commands.json"
+        },
+        {
+            "name": "A Board (STM32F427)",
+            "includePath": [
+                "${workspaceFolder}/EasyRobot/**",
+                "${workspaceFolder}/BSP/Board_A_F427/Core/Inc",
+                "${workspaceFolder}/BSP/Board_A_F427/Drivers/STM32F4xx_HAL_Driver/Inc",
+                "${workspaceFolder}/BSP/Board_A_F427/Drivers/STM32F4xx_HAL_Driver/Inc/Legacy",
+                "${workspaceFolder}/BSP/Board_A_F427/Drivers/CMSIS/Device/ST/STM32F4xx/Include",
+                "${workspaceFolder}/BSP/Board_A_F427/Drivers/CMSIS/Include",
+                "${workspaceFolder}/BSP/Board_A_F427/Drivers/RTT",
+                "${workspaceFolder}/BSP/Board_A_F427/Middlewares/Third_Party/FreeRTOS/Source/include",
+                "${workspaceFolder}/BSP/Board_A_F427/Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2",
+                "${workspaceFolder}/BSP/Board_A_F427/Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F"
+            ],
+            "defines": [
+                "STM32F427xx",
+                "USE_HAL_DRIVER",
+                "DEBUG"
+            ],
+            "compilerPath": "/opt/homebrew/bin/arm-none-eabi-g++",
+            "cStandard": "c11",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "gcc-arm",
+            "compileCommands": "${workspaceFolder}/build/a_debug/compile_commands.json"
+        }
+    ],
+    "version": 4
+}

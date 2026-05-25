@@ -1,0 +1,24 @@
+#pragma once
+
+#include <cstdint>
+#include <cstddef>
+
+namespace RobotConfig {
+
+{% for struct_def in struct_definitions %}
+struct {{ struct_def.name }} {
+{% for field in struct_def.fields %}
+    {{ field }};
+{% endfor %}
+};
+
+{% endfor %}
+{% for algo in algorithms %}
+namespace {{ algo.name }} {
+{% for line in algo.config_lines %}
+    {{ line }}
+{% endfor %}
+}
+
+{% endfor %}
+}

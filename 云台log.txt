@@ -1,0 +1,190 @@
+
+[00000000][DBG] [CAN_Bus] Constructor called for CAN_1
+[00000000][DBG] [CAN_Bus] Registering instance...
+[00000000][DBG] [CAN_Bus] Instance registered
+[00000000][DBG] [CAN_Bus] Starting CAN...
+[00000000][DBG] [CAN_Bus] CAN already initialized, starting...
+[00000000][DBG] [CAN_Bus] CAN started successfully
+[00000000][DBG] [CAN_Bus] Activating notifications...
+[00000000][DBG] [CAN_Bus] Notifications activated successfully
+[00000000][INF] [CAN_Bus] CAN_1 initialized successfully
+[00000000][DBG] [CAN_Bus] Constructor called for CAN_2
+[00000000][DBG] [CAN_Bus] Registering instance...
+[00000000][DBG] [CAN_Bus] Instance registered
+[00000000][DBG] [CAN_Bus] Starting CAN...
+[00000000][DBG] [CAN_Bus] CAN already initialized, starting...
+[00000000][DBG] [CAN_Bus] CAN started successfully
+[00000000][DBG] [CAN_Bus] Activating notifications...
+[00000000][DBG] [CAN_Bus] Notifications activated successfully
+[00000000][INF] [CAN_Bus] CAN_2 initialized successfully
+
+=== Module Lifecycle: INIT ===
+[00000000][INF] [Event] LK Motor initialized, Bus: yaw_motor, Motor ID: 134621944, CAN ID: 0x002
+[00000001][INF] [Bridge] [yaw_motor] Init OK -> RUNNING
+[00000001][INF] [Event] LK Motor initialized, Bus: pitch_motor, Motor ID: 134621952, CAN ID: 0x001
+[00000001][INF] [Bridge] [pitch_motor] Init OK -> RUNNING
+[00000001][INF] [HI14_IMU] Init: UART=UART8, Handle=0x0x20004d74, Baud=115200
+[00000001][DBG] [HI14_IMU] DMA HT interrupt disabled
+[00000001][DBG] [HI14_IMU] RX Step0: clue=0x00 (unexpected)
+[00000001][DBG] [HI14_IMU] RX Step0: clue=0x26 (unexpected)
+[00000001][DBG] [HI14_IMU] RX Step0: clue=0x26 (unexpected)
+[00000001][DBG] [HI14_IMU] RX Step0: clue=0xF8 (unexpected)
+[00000001][DBG] [HI14_IMU] RX Step0: clue=0xF8 (unexpected)
+[00000001][DBG] [HI14_IMU] First IT receive status: 0 (0=OK)
+[00000001][INF] [Bridge] [hi14_imu] Init OK -> RUNNING
+[00000001][DBG] [HI14_IMU] RX Step0: clue=0x01 (unexpected)
+[00000001][DBG] [HI14_IMU] RX Step0: clue=0xFE (unexpected)
+[00000001][DBG] [HI14_IMU] RX Step0: clue=0xFE (unexpected)
+[00000001][DBG] [HI14_IMU] RX Step0: clue=0xE1 (unexpected)
+[00000001][DBG] [HI14_IMU] RX Step0: clue=0xE1 (unexpected)
+[00000001][INF] [Remote] DMA receive started successfully
+[00000001][INF] [Bridge] [remote] Init OK -> RUNNING
+[00000002][INF] [PID] YawOffset Topic: gimbal/yaw_offset
+[00000002][INF] [PID] IMU Yaw Angle PID: kp=15.0 ki=0.0 kd=0.5
+[00000002][INF] [PID] IMU Yaw Speed PID: kp=2.0 ki=0.0 kd=0.0
+[00000002][INF] [Bridge] [gimbal] Init OK -> RUNNING
+=== Init Complete ===
+
+[00000004][DBG] [PID] Remote: s1=0 s2=0 yaw_speed=0.0 pitch_speed=0.0
+[00000004][DBG] [PID] Remote: s1=0 s2=0 yaw_speed=0.0 pitch_speed=0.0
+[00000006][DBG] [Event] CAN RX: cmd=0x8063C80 angle=155.0 deg vel=2.0 rpm cur=0.01 A temp=49
+[00000006][DBG] [Event] FB: total_angle=134626432.0 deg fb.angle=0
+[00000006][DBG] [PID] Remote: s1=0 s2=0 yaw_speed=0.0 pitch_speed=0.0
+[00000006][DBG] [PID] Remote: s1=0 s2=0 yaw_speed=0.0 pitch_speed=0.0
+[00000007][DBG] [HI14_IMU] Frame OK! rx_count=1
+[00000007][DBG] [HI14_IMU] Frame OK! rx_count=2
+[00000008][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00000017][DBG] [HI14_IMU] Frame OK! rx_count=3
+[00000017][DBG] [HI14_IMU] Frame OK! rx_count=4
+[00000018][DBG] [Event] CAN RX: cmd=0x8063C80 angle=136.0 deg vel=0.0 rpm cur=0.00 A temp=0
+[00000018][DBG] [Event] FB: total_angle=134626432.0 deg fb.angle=0
+[00000018][INF] [Event] LK Motor enabled
+[00000020][DBG] [Event] CAN RX: cmd=0x8063C80 angle=161.302 deg vel=1.-2 rpm cur=3.00 A temp=0
+[00000020][DBG] [Event] FB: total_angle=134626432.302 deg fb.angle=1
+[00000020][DBG] [PID] pitch: initializing with position=6876
+[00000020][INF] [PID] Pitch initialized to default: 300 deg (encoder: 6826)
+[00000194][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00000384][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00000494][DBG] [PID] T:134623936.6826 | C:0.6875 | E:0.-49 | P:0 | I:-98 | D:0 | Out:0
+
+[00000494][DBG] [PID] pitch: target=299.9 deg(6826) current=302.1 deg(6875) error=-2.1 deg(-49) out=-98 init=1
+[00000500][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 3 | S2: 3 | KB: 0x0000 | Age: 3ms
+[00000574][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00000764][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00000956][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00000970][DBG] [PID] T:134623936.6826 | C:0.6875 | E:0.-49 | P:0 | I:-98 | D:0 | Out:0
+
+[00000970][DBG] [PID] pitch: target=299.9 deg(6826) current=302.1 deg(6875) error=-2.1 deg(-49) out=-98 init=1
+[00001000][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 3 | S2: 3 | KB: 0x0000 | Age: 13ms
+[00001146][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00001336][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00001446][DBG] [PID] T:134623936.6826 | C:0.6875 | E:0.-49 | P:0 | I:-98 | D:0 | Out:0
+
+[00001446][DBG] [PID] pitch: target=299.9 deg(6826) current=302.1 deg(6875) error=-2.1 deg(-49) out=-98 init=1
+[00001490][DBG] [Event] CAN RX: cmd=0x8063C80 angle=161.302 deg vel=1.0 rpm cur=0.00 A temp=6
+[00001490][DBG] [Event] FB: total_angle=134626432.302 deg fb.angle=1
+[00001500][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 3 | S2: 3 | KB: 0x0000 | Age: 9ms
+[00001526][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00001718][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00001908][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00001922][DBG] [PID] T:134623936.6826 | C:0.6875 | E:0.-49 | P:0 | I:-98 | D:0 | Out:0
+
+[00001922][DBG] [PID] pitch: target=299.9 deg(6826) current=302.1 deg(6875) error=-2.1 deg(-49) out=-98 init=1
+[00002000][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 3 | S2: 3 | KB: 0x0000 | Age: 5ms
+[00002098][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00002238][ERR] [Event] LK Motor enable failed after 134626420 retries
+[00002288][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00002400][DBG] [PID] T:134623936.6826 | C:0.6875 | E:0.-49 | P:0 | I:-98 | D:0 | Out:0
+
+[00002400][DBG] [PID] pitch: target=299.9 deg(6826) current=302.1 deg(6875) error=-2.1 deg(-49) out=-98 init=1
+[00002480][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00002500][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 3 | S2: 3 | KB: 0x0000 | Age: 1ms
+[00002670][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00002860][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00002876][DBG] [PID] T:134623936.6826 | C:0.6875 | E:0.-49 | P:0 | I:-98 | D:0 | Out:0
+
+[00002876][DBG] [PID] pitch: target=299.9 deg(6826) current=302.1 deg(6875) error=-2.1 deg(-49) out=-98 init=1
+[00002972][DBG] [Event] CAN RX: cmd=0x8063C80 angle=161.302 deg vel=1.0 rpm cur=0.00 A temp=6
+[00002972][DBG] [Event] FB: total_angle=134626432.302 deg fb.angle=1
+[00003000][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 3 | S2: 3 | KB: 0x0000 | Age: 11ms
+[00003050][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00003242][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00003352][DBG] [PID] T:134623936.6826 | C:0.6875 | E:0.-49 | P:0 | I:-98 | D:0 | Out:0
+
+[00003352][DBG] [PID] pitch: target=299.9 deg(6826) current=302.1 deg(6875) error=-2.1 deg(-49) out=-98 init=1
+[00003432][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00003500][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 3 | S2: 3 | KB: 0x0000 | Age: 7ms
+[00003622][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00003812][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00003828][DBG] [PID] T:134623936.6826 | C:0.6875 | E:0.-49 | P:0 | I:-98 | D:0 | Out:0
+
+[00003828][DBG] [PID] pitch: target=299.9 deg(6826) current=302.1 deg(6875) error=-2.1 deg(-49) out=-98 init=1
+[00004000][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.07 | S1: 3 | S2: 3 | KB: 0x0000 | Age: 3ms
+[00004002][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00004194][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00004304][DBG] [PID] T:134623936.6826 | C:0.6875 | E:0.-49 | P:0 | I:-98 | D:0 | Out:0
+
+[00004304][DBG] [PID] pitch: target=299.9 deg(6826) current=302.1 deg(6875) error=-2.1 deg(-49) out=-98 init=1
+[00004384][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00004442][DBG] [Event] CAN RX: cmd=0x8063C80 angle=161.302 deg vel=1.0 rpm cur=0.00 A temp=6
+[00004442][DBG] [Event] FB: total_angle=134626432.302 deg fb.angle=1
+[00004500][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.84 | S1: 3 | S2: 3 | KB: 0x0000 | Age: 13ms
+[00004574][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00004764][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00004780][DBG] [PID] T:134623936.6826 | C:0.6875 | E:0.-49 | P:0 | I:-98 | D:0 | Out:0
+
+[00004780][DBG] [PID] pitch: target=299.9 deg(6826) current=302.1 deg(6875) error=-2.1 deg(-49) out=-98 init=1
+[00004956][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00004974][ERR] [Event] LK Motor enable failed after 134626420 retries
+[00005000][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 3 | S2: 3 | KB: 0x0000 | Age: 9ms
+[00005146][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.3 pitch_speed=0.0
+[00005256][DBG] [PID] T:134623936.6826 | C:0.6875 | E:0.-49 | P:0 | I:-98 | D:0 | Out:0
+
+[00005256][DBG] [PID] pitch: target=299.9 deg(6826) current=302.1 deg(6875) error=-2.1 deg(-49) out=-98 init=1
+[00005336][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=-8.0
+[00005500][DBG] [PID] [Remote] LX: 0.00 | LY: -1.00 | RX: 0.00 | RY: 0.00 | S1: 3 | S2: 3 | KB: 0x0000 | Age: 5ms
+[00005526][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=-20.0
+[00005718][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=-20.0
+[00005732][DBG] [PID] T:134623936.6599 | C:11.6670 | E:0.-70 | P:88 | I:-141 | D:0 | Out:0
+
+[00005732][DBG] [PID] pitch: target=290.0 deg(6599) current=293.1 deg(6670) error=-3.1 deg(-70) out=-141 init=1
+[00005908][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=-1.4
+[00005946][DBG] [Event] CAN RX: cmd=0x8063C80 angle=161.293 deg vel=0.0 rpm cur=0.00 A temp=9
+[00005946][DBG] [Event] FB: total_angle=134626432.293 deg fb.angle=0
+[00006000][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 3 | S2: 3 | KB: 0x0000 | Age: 1ms
+[00006098][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=2.2
+[00006208][DBG] [PID] T:134623936.6623 | C:74.6668 | E:0.-44 | P:25 | I:-88 | D:0 | Out:21
+
+[00006208][DBG] [PID] pitch: target=291.0 deg(6623) current=293.0 deg(6668) error=-1.9 deg(-44) out=-67 init=1
+[00006288][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=14.5
+[00006480][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=19.2
+[00006500][DBG] [PID] [Remote] LX: 0.00 | LY: 0.97 | RX: 0.00 | RY: 0.00 | S1: 3 | S2: 3 | KB: 0x0000 | Age: 11ms
+[00006670][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=18.1
+[00006684][DBG] [PID] T:134623936.6916 | C:64.6882 | E:0.34 | P:64 | I:69 | D:0 | Out:39
+
+[00006684][DBG] [PID] pitch: target=303.9 deg(6916) current=302.4 deg(6882) error=1.5 deg(34) out=108 init=1
+[00006860][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00007000][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 3 | S2: 3 | KB: 0x0000 | Age: 7ms
+[00007050][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00007162][DBG] [PID] T:134623936.6961 | C:94.6946 | E:0.15 | P:94 | I:31 | D:0 | Out:0
+
+[00007162][DBG] [PID] pitch: target=305.9 deg(6961) current=305.2 deg(6946) error=0.7 deg(15) out=31 init=1
+[00007242][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00007432][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00007434][DBG] [Event] CAN RX: cmd=0x8063C80 angle=161.305 deg vel=2.0 rpm cur=0.00 A temp=2
+[00007434][DBG] [Event] FB: total_angle=134626432.305 deg fb.angle=2
+[00007500][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 3 | S2: 3 | KB: 0x0000 | Age: 3ms
+[00007622][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00007638][DBG] [PID] T:134623936.6961 | C:94.6946 | E:0.15 | P:94 | I:31 | D:0 | Out:0
+
+[00007638][DBG] [PID] pitch: target=305.9 deg(6961) current=305.2 deg(6946) error=0.7 deg(15) out=31 init=1
+[00007710][ERR] [Event] LK Motor enable failed after 134626420 retries
+[00007812][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00008000][DBG] [PID] [Remote] LX: 0.00 | LY: 0.00 | RX: 0.00 | RY: 0.00 | S1: 3 | S2: 3 | KB: 0x0000 | Age: 13ms
+[00008002][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00008114][DBG] [PID] T:134623936.6961 | C:94.6946 | E:0.15 | P:94 | I:31 | D:0 | Out:0
+
+[00008114][DBG] [PID] pitch: target=305.9 deg(6961) current=305.2 deg(6946) error=0.7 deg(15) out=31 init=1
+[00008194][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+[00008384][DBG] [PID] Remote: s1=3 s2=3 yaw_speed=0.0 pitch_speed=0.0
+RTT:0> 

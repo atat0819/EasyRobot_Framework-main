@@ -1,0 +1,152 @@
+robot:
+  name: "InfantryGimbal_DM"
+  version: "2.0.0"
+  board: "C_BOARD"
+
+hardware:
+  can_buses:
+    - name: CAN_1
+      handle: hcan1
+    - name: CAN_2
+      handle: hcan2
+
+  uarts:
+    - name: UART_6
+      handle: huart6
+
+components:
+  - name: yaw_motor
+    type: DM_Motor
+    bus: CAN_2
+    feedback_id: 0x06
+    send_id: 0x05
+    topic_fb: "motor/yaw/fb"
+    topic_cmd: "motor/yaw/cmd"
+    frequency: 1000
+
+  - name: pitch_motor1
+    type: DM_Motor
+    bus: CAN_2
+    feedback_id: 0x04
+    send_id: 0x03
+    topic_fb: "motor/pitch1/fb"
+    topic_cmd: "motor/pitch1/cmd"
+    frequency: 1000
+
+  - name: pitch_motor2
+    type: DM_Motor
+    bus: CAN_2
+    feedback_id: 0x02
+    send_id: 0x01
+    topic_fb: "motor/pitch2/fb"
+    topic_cmd: "motor/pitch2/cmd"
+    frequency: 1000
+
+  - name: hi12_imu
+    type: HI12_IMU
+    frequency: 1000
+    topic_fb: "imu/yaw_angle"
+
+  - name: remote
+    type: DT7_Remote
+    bus: UART
+    handle: huart3
+    topic_fb: "remote/dt7/fb"
+    frequency: 50
+
+algorithms:
+  - name: gimbal
+    type: GimbalAxisContainer
+    frequency: 1000
+    params:
+      axis_count: 3
+      axes:
+        - name: "yaw"
+          mode: "POSITION"
+          pid:
+            kp: 30.0
+            ki: 1.0
+            kd: 0.0
+            output_max: 10000.0
+            output_min: -10000.0
+            integral_max: 3000.0
+          feedforward:
+            type: "none"
+        - name: "pitch1"
+          mode: "POSITION"
+          pid:
+            kp: 15.0
+            ki: 0.5
+            kd: 0.0
+            output_max: 10000.0
+            output_min: -10000.0
+            integral_max: 2000.0
+          feedforward:
+            type: "gravity"
+            k_gravity: 0.5
+            phi: 0.0
+        - name: "pitch2"
+          mode: "POSITION"
+          pid:
+            kp: 50.0
+            ki: 1.0
+            kd: 0.0
+            output_max: 10000.0
+            output_min: -10000.0
+            integral_max: 3000.0
+          feedforward:
+            type: "none"
+      max_yaw_speed: 50.0
+      max_pitch2_speed: 20.0
+      pitch1_fixed_angle: 70.0
+      yaw_sensitivity: 1
+      pitch_sensitivity: 1
+    subscriptions:
+      - alias: YAW_FB
+        topic: "motor/yaw/fb"
+      - alias: PITCH1_FB
+        topic: "motor/pitch1/fb"
+      - alias: PITCH2_FB
+        topic: "motor/pitch2/fb"
+      - alias: REMOTE
+        topic: "remote/dt7/fb"
+      - alias: IMU
+        topic: "imu/yaw_angle"
+    publications:
+      - alias: YAW_CMD
+        topic: "motor/yaw/cmd"
+      - alias: PITCH1_CMD
+        topic: "motor/pitch1/cmd"
+      - alias: PITCH2_CMD
+        topic: "motor/pitch2/cmd"
+      - alias: IMU_YAW
+        topic: "imu/yaw_angle"
+
+bridges:
+  - type: UART
+    bus: UART_6
+    export:
+      - topic: "remote/dt7/fb"
+        id: 0x0001
+        type: "RemoteData"
+      - topic: "imu/yaw_angle"
+        id: 0x0002
+        type: "IMUData"
+
+telemetry:
+  bus: RTT
+  format: binary
+
+  streams:
+    - name: "Gimbal"
+      frequency: 500
+      topics:
+        - "motor/yaw/fb"
+        - "motor/pitch1/fb"
+        - "motor/pitch2/fb"
+
+    - name: "Gimbal_IMU"
+      frequency: 100
+      topics:
+        - "motor/yaw/fb"
+        - "imu/yaw_angle"

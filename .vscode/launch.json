@@ -1,0 +1,227 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "🔥 Debug Infantry Gimbal (STM32F407)",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/c_debug/EasyRobot_CBoard.elf",
+            "request": "launch",
+            "type": "cortex-debug",
+            "runToEntryPoint": "main",
+            "showDevDebugOutput": "none",
+            "servertype": "openocd",
+            "preLaunchTask": "Build Infantry Gimbal",
+            "configFiles": [
+                "interface/cmsis-dap.cfg",
+                "target/stm32f4x.cfg"
+            ],
+            "rttConfig": {
+                "enabled": true,
+                "address": "auto",
+                "clearSearch": false,
+                "decoders": [
+                    {
+                        "label": "RTT Terminal",
+                        "port": 0,
+                        "type": "console"
+                    },
+                    {
+                        "label": "RTT Waveform Stream",
+                        "port": 1,
+                        "type": "binary",
+                        "tcpPort": "60002"
+                    },
+                    {
+                        "label": "RTT PID Params",
+                        "port": 2,
+                        "type": "binary",
+                        "tcpPort": "60003"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "🔥 Debug Infantry Chassis (STM32F427)",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/a_debug/EasyRobot_ABoard.elf",
+            "request": "launch",
+            "type": "cortex-debug",
+            "runToEntryPoint": "main",
+            "showDevDebugOutput": "none",
+            "servertype": "openocd",
+            "preLaunchTask": "Build Infantry Chassis",
+            "configFiles": [
+                "interface/cmsis-dap.cfg",
+                "target/stm32f4x.cfg"
+            ],
+            "rttConfig": {
+                "enabled": true,
+                "address": "auto",
+                "clearSearch": false,
+                "decoders": [
+                    {
+                        "label": "RTT Terminal",
+                        "port": 0,
+                        "type": "console"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "🔥 Debug Hero Chassis (STM32F427)",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/a_debug/EasyRobot_ABoard.elf",
+            "request": "launch",
+            "type": "cortex-debug",
+            "runToEntryPoint": "main",
+            "showDevDebugOutput": "none",
+            "servertype": "openocd",
+            "preLaunchTask": "Build Hero Chassis",
+            "configFiles": [
+                "interface/cmsis-dap.cfg",
+                "target/stm32f4x.cfg"
+            ],
+            "rttConfig": {
+                "enabled": true,
+                "address": "auto",
+                "clearSearch": false,
+                "decoders": [
+                    {
+                        "label": "RTT Terminal",
+                        "port": 0,
+                        "type": "console"
+                    },
+                    {
+                        "label": "RTT Waveform Stream",
+                        "port": 1,
+                        "type": "binary",
+                        "tcpPort": "60002"
+                    },
+                    {
+                        "label": "RTT PID Params",
+                        "port": 2,
+                        "type": "binary",
+                        "tcpPort": "60003"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "🔥 Debug Hero Gimbal (STM32F427)",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/a_debug/EasyRobot_ABoard.elf",
+            "request": "launch",
+            "type": "cortex-debug",
+            "runToEntryPoint": "main",
+            "showDevDebugOutput": "none",
+            "servertype": "openocd",
+            "preLaunchTask": "Build Hero Gimbal",
+            "configFiles": [
+                "interface/cmsis-dap.cfg",
+                "target/stm32f4x.cfg"
+            ],
+            "rttConfig": {
+                "enabled": true,
+                "address": "auto",
+                "clearSearch": false,
+                "decoders": [
+                    {
+                        "label": "RTT Terminal",
+                        "port": 0,
+                        "type": "console"
+                    },
+                    {
+                        "label": "RTT Waveform Stream",
+                        "port": 1,
+                        "type": "binary",
+                        "tcpPort": "60002"
+                    },
+                    {
+                        "label": "RTT PID Params",
+                        "port": 2,
+                        "type": "binary",
+                        "tcpPort": "60003"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "🔥 Debug Hero Chassis (Only) (STM32F427)",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/a_debug/EasyRobot_ABoard.elf",
+            "request": "launch",
+            "type": "cortex-debug",
+            "runToEntryPoint": "main",
+            "showDevDebugOutput": "none",
+            "servertype": "openocd",
+            "preLaunchTask": "Build Hero Chassis (Only)",
+            "configFiles": [
+                "interface/cmsis-dap.cfg",
+                "target/stm32f4x.cfg"
+            ],
+            "rttConfig": {
+                "enabled": true,
+                "address": "auto",
+                "clearSearch": false,
+                "decoders": [
+                    {
+                        "label": "RTT Terminal",
+                        "port": 0,
+                        "type": "console"
+                    },
+                    {
+                        "label": "RTT Waveform Stream",
+                        "port": 1,
+                        "type": "binary",
+                        "tcpPort": "60002"
+                    },
+                    {
+                        "label": "RTT PID Params",
+                        "port": 2,
+                        "type": "binary",
+                        "tcpPort": "60003"
+                    }
+                ]
+            }
+        },
+         {
+            "name": "🔥 Debug Hero Gimbal (Only) (STM32F427)",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/a_debug/EasyRobot_ABoard.elf",
+            "request": "launch",
+            "type": "cortex-debug",
+            "runToEntryPoint": "main",
+            "showDevDebugOutput": "none",
+            "servertype": "openocd",
+            "preLaunchTask": "Build Hero Gimbal (Only)",
+            "configFiles": [
+                "interface/cmsis-dap.cfg",
+                "target/stm32f4x.cfg"
+            ],
+            "rttConfig": {
+                "enabled": true,
+                "address": "auto",
+                "clearSearch": false,
+                "decoders": [
+                    {
+                        "label": "RTT Terminal",
+                        "port": 0,
+                        "type": "console"
+                    },
+                    {
+                        "label": "RTT Waveform Stream",
+                        "port": 1,
+                        "type": "binary",
+                        "tcpPort": "60002"
+                    },
+                    {
+                        "label": "RTT PID Params",
+                        "port": 2,
+                        "type": "binary",
+                        "tcpPort": "60003"
+                    }
+                ]
+            }
+        },
+    ]
+}

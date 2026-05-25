@@ -1,0 +1,176 @@
+# Hero Chassis Standalone Configuration
+# 英雄底盘独立配置 - 接收器直插底盘，无云台，遥控器直接控制麦轮底盘
+
+extends:
+  - "system/motors.yaml"
+  - "system/sensors.yaml"
+  - "system/defaults.yaml"
+  - "system/hardware.yaml"
+
+robot:
+  name: "HeroChassisStandalone"
+  version: "1.0.0"
+  description: "英雄麦轮底盘独立模式 - 接收器直插底盘，遥控器直接控制"
+  board: "A_BOARD"
+
+hardware:
+  can_buses:
+    - name: CAN_1
+      handle: hcan1
+    - name: CAN_2
+      handle: hcan2
+  uarts:
+    - name: UART_1
+      handle: huart1
+
+components:
+  # 4个M3508麦轮电机
+  - name: motor_fl
+    type: DJI_M3508
+    bus: CAN_1
+    id: 0x203
+    topic_fb: "motor/fl/fb"
+    topic_cmd: "motor/fl/cmd"
+    frequency: 1000
+
+  - name: motor_fr
+    type: DJI_M3508
+    bus: CAN_1
+    id: 0x202
+    topic_fb: "motor/fr/fb"
+    topic_cmd: "motor/fr/cmd"
+    frequency: 1000
+
+  - name: motor_bl
+    type: DJI_M3508
+    bus: CAN_1
+    id: 0x204
+    topic_fb: "motor/bl/fb"
+    topic_cmd: "motor/bl/cmd"
+    frequency: 1000
+
+  - name: motor_br
+    type: DJI_M3508
+    bus: CAN_1
+    id: 0x201
+    topic_fb: "motor/br/fb"
+    topic_cmd: "motor/br/cmd"
+    frequency: 1000
+
+  # DT7遥控器直接连接底盘板 UART1
+  - name: remote
+    type: DT7_Remote
+    frequency: 50
+    topic_fb: "remote/dt7/fb"
+
+algorithms:
+  - name: commander
+    type: Commander
+    frequency: 500
+    params:
+      max_vx: 1.0
+      max_vy: 1.0
+      max_vw: 10.0
+      remote_deadzone: 0.05
+      switch_debounce_ms: 150
+      default_mode: "FREE"
+      follow_config:
+        kp: 1.5
+        ki: 0.0
+        kd: 0.0
+        output_max: 10.0
+        output_min: -10.0
+        integral_max: 5.0
+        follow_threshold: 0.05
+      spin_config:
+        spin_speed: 1
+        max_vx: 1.0
+        max_vy: 1.0
+        max_vw: 10.0
+      behaviors:
+        - type: FreeBehavior
+          params:
+            max_vx: 1.0
+            max_vy: 1.0
+            max_vw: 10.0
+        - type: FollowBehavior
+          params:
+            kp: 1.5
+            ki: 0.0
+            kd: 0.0
+            output_max: 10.0
+            output_min: -10.0
+            integral_max: 5.0
+            follow_threshold: 0.05
+            max_vx: 1.0
+            max_vy: 1.0
+            max_vw: 10.0
+        - type: SpinBehavior
+          params:
+            spin_speed: 1
+            max_vx: 1.0
+            max_vy: 1.0
+            max_vw: 10.0
+        - type: StopBehavior
+      input_bindings:
+        - triggers:
+            - { key: RC_S1_UP, state: HOLDING }
+            - { key: RC_S2_UP, state: HOLDING }
+          action: { type: switch_mode, mode: SPIN }
+        - triggers: 
+            - { key: RC_S1_UP, state: HOLDING }
+            - { key: RC_S2_MID, state: HOLDING }
+          action: { type: switch_mode, mode: FOLLOW }
+        - trigger: { key: RC_S1_MID, state: HOLDING }
+          action: { type: switch_mode, mode: FREE }
+        - trigger: { key: RC_S1_DOWN, state: HOLDING }
+          action: { type: emergency_stop }
+    subscriptions:
+      - alias: REMOTE
+        topic: "remote/dt7/fb"
+    publications:
+      - alias: CHASSIS_CMD
+        topic: "commander/chassis_vel_cmd"
+
+  - name: chassis
+    type: UniversalChassis
+    frequency: 1000
+    params:
+      wheel_count: 4
+      max_vx: 1.0
+      max_vy: 1.0
+      max_vw: 10.0
+      command_timeout_ms: 100
+      solver_type: "mecanum"
+      solver_config:
+        wheel_radius: 0.08
+        wheelbase_x: 0.20
+        wheelbase_y: 0.22
+        gear_ratio: 1.0
+      pid:
+        kp: 1.0
+        ki: 0.0
+        kd: 0.0
+        output_max: 30.0
+        output_min: -30.0
+        integral_max: 0.0
+    subscriptions:
+      - alias: CHASSIS_CMD
+        topic: "commander/chassis_vel_cmd"
+      - alias: MOTOR_FL_FB
+        topic: "motor/fl/fb"
+      - alias: MOTOR_FR_FB
+        topic: "motor/fr/fb"
+      - alias: MOTOR_BL_FB
+        topic: "motor/bl/fb"
+      - alias: MOTOR_BR_FB
+        topic: "motor/br/fb"
+    publications:
+      - alias: MOTOR_FL_CMD
+        topic: "motor/fl/cmd"
+      - alias: MOTOR_FR_CMD
+        topic: "motor/fr/cmd"
+      - alias: MOTOR_BL_CMD
+        topic: "motor/bl/cmd"
+      - alias: MOTOR_BR_CMD
+        topic: "motor/br/cmd"
